@@ -301,11 +301,6 @@ function lanzarBackend() {
   backendProcess.stdout?.on('data', (d) => backendOnLog?.(String(d).trimEnd()));
   backendProcess.stderr?.on('data', (d) => backendOnLog?.(String(d).trimEnd()));
 
-  // El backend pide por aqui que se rendericen las facturas (ver
-  // RenderService). Se responde con el PNG/PDF ya generado.
-  backendProcess.on('message', (mensaje) => {
-    if (mensaje?.tipo === 'render') renderizarParaBackend(mensaje, backendOnLog);
-  });
 
   backendProcess.on('exit', (code) => {
     backendProcess = null;
@@ -339,86 +334,6 @@ function lanzarBackend() {
   });
 
   return backendProcess;
-}
-
-/**
- * Genera el PNG o PDF de una factura usando el Chromium de Electron.
- *
- * Esto sustituye a Puppeteer: la app YA es Chromium, asi que abrir un segundo
- * navegador solo para capturar una imagen sobraba. Ademas Puppeteer descarga
- * su propio Chromium al instalar dependencias — algo que en la PC de un
- * cliente no ocurre nunca, y la factura no se habria podido generar.
- *
- * La ventana va oculta (show: false) y se destruye siempre, incluso si el
- * render falla: si quedara viva, cada factura dejaria una ventana invisible
- * consumiendo memoria.
- */
-async function renderizarParaBackend(mensaje, onLog) {
-  const { BrowserWindow } = require('electron');
-  const { id, formato, html, width, scale } = mensaje;
-  let ventana = null;
-
-  try {
-    // Se renderiza a "factor" aumentos REALES (zoom del motor), no capturando
-    // a 1x y estirando la imagen despues: estirar un PNG solo lo hace mas
-    // grande y borroso. Con el zoom, el texto y las lineas se dibujan a esa
-    // resolucion y la factura se ve nitida al ampliarla en WhatsApp.
-    const factor = Math.max(1, Math.round(scale || 3));
-    const anchoBase = Math.round(width || 420);
-
-    ventana = new BrowserWindow({
-      show: false,
-      width: anchoBase * factor,
-      height: 1400,
-      // JavaScript habilitado porque se necesita para medir el alto real del
-      // ticket antes de capturar. El HTML lo genera el propio backend a partir
-      // de su plantilla, con los valores escapados (ver invoice.template.ts),
-      // asi que no se esta ejecutando codigo de terceros.
-      webPreferences: {
-        contextIsolation: true,
-        nodeIntegration: false,
-        zoomFactor: factor,
-      },
-    });
-
-    await ventana.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
-    // El zoomFactor de webPreferences no siempre pega en la primera carga:
-    // se re-aplica aqui por seguridad.
-    ventana.webContents.setZoomFactor(factor);
-    // Espera a que las fuentes esten listas antes de medir/capturar, en vez de
-    // un tiempo fijo a ojo: en una PC lenta 300 ms podian no alcanzar (texto
-    // con la fuente de reemplazo en la imagen), y en una rapida sobraban.
-    await ventana.webContents
-      .executeJavaScript('document.fonts.ready.then(() => true)')
-      .catch(() => {});
-    await new Promise((r) => setTimeout(r, 80));
-
-    let datos;
-    if (formato === 'pdf') {
-      datos = await ventana.webContents.printToPDF({ printBackground: true, pageSize: 'A4' });
-    } else {
-      // getBoundingClientRect() devuelve px de layout (CSS), sin el zoom: se
-      // mide el alto "logico" del ticket y se multiplica por el factor para
-      // dar a la ventana el tamano fisico que ocupa ya ampliado.
-      const altoLogico = await ventana.webContents.executeJavaScript(
-        `Math.ceil((document.querySelector('.ticket') || document.body).getBoundingClientRect().height)`,
-      );
-      ventana.setContentSize(anchoBase * factor, Math.max(1, Math.round(altoLogico * factor)));
-      await new Promise((r) => setTimeout(r, 140));
-
-      // capturePage ya entrega la imagen a "factor" aumentos, nitida. No se
-      // reescala (eso solo la volveria borrosa).
-      const imagen = await ventana.webContents.capturePage();
-      datos = imagen.toPNG();
-    }
-
-    backendProcess?.send({ tipo: 'render-resultado', id, datosBase64: datos.toString('base64') });
-  } catch (error) {
-    onLog?.(`Fallo el render de la factura: ${error}`);
-    backendProcess?.send({ tipo: 'render-resultado', id, error: String(error?.message || error) });
-  } finally {
-    if (ventana && !ventana.isDestroyed()) ventana.destroy();
-  }
 }
 
 /**

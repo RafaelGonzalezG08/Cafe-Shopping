@@ -18,6 +18,7 @@ import { usePaginacion } from '../../lib/usePaginacion';
 import { Paginador } from '../../components/Paginador';
 import { Button, Card } from '../../components/ui';
 import { FacturaImagen } from '../../components/FacturaImagen';
+import { asegurarImagenFactura } from '../../lib/facturaImagen';
 import { ClientPicker } from '../../components/ClientPicker';
 import type { Client, MetodoPago, Product, Sale } from '../../types';
 
@@ -476,7 +477,11 @@ export function InvoicePreview({
   const waEstado = sale.invoice?.whatsappEstado;
 
   const sendWhatsapp = useMutation({
-    mutationFn: (pestanaRespaldo: Window | null) => salesApi.sendWhatsapp(sale.id, { skipErrorToast: true }),
+    mutationFn: async (_pestanaRespaldo: Window | null) => {
+      // La factura se adjunta: tiene que estar dibujada antes de pedir el envio.
+      await asegurarImagenFactura(sale.id);
+      return salesApi.sendWhatsapp(sale.id, { skipErrorToast: true });
+    },
     onSuccess: async (resultado, pestanaRespaldo) => {
       if (esEnvioDirecto(resultado)) {
         await enviarWhatsappDesdeCelular(resultado, pestanaRespaldo);
@@ -502,7 +507,7 @@ export function InvoicePreview({
           <p className="font-display text-sm font-bold text-sage-600">Venta registrada &middot; {sale.invoice?.numero}</p>
         </div>
         <div className="p-5">
-          <FacturaImagen pngUrl={png} className="mx-auto max-h-[60vh]" />
+          <FacturaImagen saleId={sale.id} pngUrl={png} className="mx-auto max-h-[60vh]" />
           <div className="receipt-edge mt-0" />
         </div>
 

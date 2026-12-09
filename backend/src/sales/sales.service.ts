@@ -183,16 +183,9 @@ export class SalesService {
     });
     void this.regenerarCatalogo();
 
-    if (dto.generarFactura !== false) {
-      try {
-        await this.invoicesService.generateForSale(sale.id);
-      } catch (error) {
-        // No tumbamos la venta si falla la generacion del PNG: la venta ya quedo
-        // registrada y la factura puede regenerarse/reenviarse despues.
-        this.logger.error(`Fallo al generar factura para venta ${sale.id}: ${error}`);
-      }
-    }
-
+    // La imagen de la factura ya no se dibuja aqui: la dibuja el dispositivo
+    // que la muestre o la envie primero (ver asegurarImagenFactura en el
+    // frontend). La factura nace en PENDIENTE, sin imagen.
     return this.findOne(sale.id);
   }
 
@@ -332,12 +325,9 @@ export class SalesService {
     });
     void this.regenerarCatalogo();
 
-    // Vuelve a generar el PNG/PDF de la factura para que refleje la correccion.
-    try {
-      await this.invoicesService.generateForSale(id);
-    } catch (error) {
-      this.logger.error(`Fallo al regenerar factura tras editar venta ${id}: ${error}`);
-    }
+    // La imagen vieja ya no refleja la correccion: se vuelve a dibujar en el
+    // proximo dispositivo que la muestre o envie.
+    await this.invoicesService.marcarDesactualizada(id);
 
     return this.findOne(id);
   }

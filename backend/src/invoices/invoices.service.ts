@@ -1,11 +1,17 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { createHash } from 'crypto';
 import { promises as fs } from 'fs';
 import { extname, join } from 'path';
 import { EstadoFactura, MetodoPago } from '../common/enums';
 import { UPLOADS_DIR } from '../common/paths';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
-import { RenderService } from './render.service';
 import { StorageService } from './storage.service';
 import { WhatsappService } from './whatsapp.service';
 import { WhatsappQueueService } from './whatsapp-queue.service';
@@ -18,14 +24,61 @@ export class InvoicesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
-    private readonly render: RenderService,
     private readonly storage: StorageService,
     private readonly whatsapp: WhatsappService,
     private readonly cola: WhatsappQueueService,
   ) {}
 
-  /** Renderiza el PNG (y PDF) de la factura de una venta y sube los archivos. */
-  async generateForSale(saleId: string) {
+  /**
+   * HTML de la factura de una venta, para que el dispositivo que la necesita
+   * (PC o celular) la dibuje y suba la imagen. Ya no se dibuja aqui: eso
+   * dependia del Chromium de la app de escritorio, y la idea es que el
+   * backend pueda vivir en la nube sin navegador.
+   *
+   * `huella` identifica exactamente este HTML: al subir la imagen se compara
+   * con el HTML de ese momento, y si la venta cambio entre medio (un abono,
+   * una correccion) se rechaza en vez de guardar una factura vieja.
+   */
+  async htmlParaDibujar(saleId: string) {
+    const { html, numero } = await this.armarHtml(saleId);
+    return { numero, html, huella: huella(html) };
+  }
+
+  /** Guarda la imagen PNG que dibujo un dispositivo a partir de htmlParaDibujar(). */
+  async guardarImagen(saleId: string, png: Buffer, huellaUsada: string) {
+    if (!esPng(png)) throw new BadRequestException('La imagen de la factura debe ser un PNG.');
+    const { html, numero } = await this.armarHtml(saleId);
+    if (huella(html) !== huellaUsada) {
+      throw new ConflictException(
+        'La venta cambio mientras se dibujaba la factura. Se va a dibujar de nuevo.',
+      );
+    }
+
+    // El agente de WhatsApp de la PC busca el archivo por este nombre exacto
+    // (ver whatsapp-queue.service.ts): no cambiarlo.
+    const url = await this.storage.upload(png, `invoices/${numero}.png`);
+    // El ?v= evita que el navegador muestre la imagen anterior (mismo nombre
+    // de archivo) cuando la factura se vuelve a dibujar tras un abono.
+    return this.prisma.invoice.update({
+      where: { saleId },
+      data: { pngUrl: `${url}?v=${Date.now()}`, pdfUrl: null, estado: EstadoFactura.GENERADA, ultimoError: null },
+    });
+  }
+
+  /**
+   * La venta cambio (correccion, abono): la imagen guardada ya no la
+   * representa. Se borra la referencia para que el proximo dispositivo que
+   * la necesite la vuelva a dibujar, en vez de mostrar o enviar una factura
+   * con montos viejos.
+   */
+  async marcarDesactualizada(saleId: string) {
+    await this.prisma.invoice.updateMany({
+      where: { saleId },
+      data: { pngUrl: null, pdfUrl: null, estado: EstadoFactura.PENDIENTE },
+    });
+  }
+
+  private async armarHtml(saleId: string) {
     const sale = await this.prisma.sale.findUnique({
       where: { id: saleId },
       include: {
@@ -50,39 +103,7 @@ export class InvoicesService {
       ...business,
       logoUrl: logoParaFactura,
     });
-
-    try {
-      // PNG y PDF se generan UNO DESPUES DEL OTRO, no en paralelo. Cada uno se
-      // dibuja en una ventana oculta de Chromium en la app de escritorio (ver
-      // nativo.js -> renderizarParaBackend); pedir las dos a la vez abre dos
-      // ventanas que cargan un data:URL grande al mismo tiempo, y Chromium
-      // falla esa segunda carga de forma intermitente (ERR_FAILED -2). El
-      // sintoma era una factura que "no se pudo renderizar" sin causa clara, y
-      // un 500 al intentar enviarla por WhatsApp. En serie tarda un pelin mas
-      // pero no compite consigo misma.
-      const pngBuffer = await this.render.htmlToPng(html);
-      const pdfBuffer = await this.render.htmlToPdf(html);
-
-      const keyBase = `invoices/${sale.invoice.numero}`;
-      const [pngUrl, pdfUrl] = await Promise.all([
-        this.storage.upload(pngBuffer, `${keyBase}.png`),
-        this.storage.upload(pdfBuffer, `${keyBase}.pdf`),
-      ]);
-
-      const updated = await this.prisma.invoice.update({
-        where: { saleId },
-        data: { pngUrl, pdfUrl, estado: EstadoFactura.GENERADA, ultimoError: null },
-      });
-
-      return updated;
-    } catch (error: any) {
-      this.logger.error(`Error generando factura para venta ${saleId}: ${error?.message ?? error}`);
-      await this.prisma.invoice.update({
-        where: { saleId },
-        data: { estado: EstadoFactura.ERROR, ultimoError: String(error?.message ?? error) },
-      });
-      throw error;
-    }
+    return { html, numero: sale.invoice.numero };
   }
 
   /**
@@ -108,13 +129,7 @@ export class InvoicesService {
       throw new BadRequestException('La venta no tiene un cliente con telefono asociado.');
     }
 
-    let invoice = sale.invoice;
-    if (!invoice?.pngUrl) {
-      invoice = await this.generarPngParaEnvio(saleId);
-    }
-    if (!invoice.pngUrl) {
-      throw new BadRequestException('No se pudo generar el PNG de la factura.');
-    }
+    const invoice = this.exigirImagen(sale.invoice);
 
     const business = await this.getBusinessProfile();
     // Siempre de "usted" (nunca "tu"): se ve mas profesional. Al contado el
@@ -155,13 +170,7 @@ export class InvoicesService {
       throw new BadRequestException('El cliente no tiene un telefono registrado.');
     }
 
-    let invoice = sale.invoice;
-    if (!invoice?.pngUrl) {
-      invoice = await this.generarPngParaEnvio(saleId);
-    }
-    if (!invoice.pngUrl) {
-      throw new BadRequestException('No se pudo generar el PNG de la factura.');
-    }
+    const invoice = this.exigirImagen(sale.invoice);
 
     const business = await this.getBusinessProfile();
     // De "usted", igual que el mensaje de venta: se ve mas profesional.
@@ -218,26 +227,17 @@ export class InvoicesService {
   }
 
   /**
-   * Genera el PNG/PDF de una factura justo antes de mandarla por WhatsApp,
-   * convirtiendo cualquier fallo del renderizador en un error 400 con un
-   * mensaje util para el cajero.
-   *
-   * Sin esto, si el render fallaba (la app de escritorio no respondio, un
-   * problema puntual del navegador interno, etc.) la peticion reventaba con un
-   * 500 crudo: el cajero veia "Ocurrio un error inesperado en el servidor" sin
-   * ninguna pista de que hacer. El resto del flujo (crear la venta) ya tolera
-   * este fallo; el envio por WhatsApp era el unico punto donde escalaba.
+   * El envio necesita la imagen ya dibujada. El frontend la dibuja y sube
+   * antes de pedir el envio (ver asegurarImagenFactura en el frontend), asi
+   * que esto solo salta si se llama al endpoint sin pasar por la app.
    */
-  private async generarPngParaEnvio(saleId: string) {
-    try {
-      return await this.generateForSale(saleId);
-    } catch (error) {
-      this.logger.error(`No se pudo generar la factura ${saleId} para enviarla: ${error}`);
+  private exigirImagen<T extends { pngUrl: string | null } | null>(invoice: T): NonNullable<T> & { pngUrl: string } {
+    if (!invoice?.pngUrl) {
       throw new BadRequestException(
-        'No se pudo generar la imagen de la factura para enviarla. Reintenta en unos segundos; ' +
-          'si el problema sigue, abre la factura desde Ventas y vuelve a intentarlo.',
+        'La factura todavia no tiene su imagen. Abrela desde Ventas para que se genere y vuelve a intentarlo.',
       );
     }
+    return invoice as NonNullable<T> & { pngUrl: string };
   }
 
   private async getBusinessProfile() {
@@ -257,4 +257,16 @@ export class InvoicesService {
       whatsapp: this.whatsapp.isConfigured,
     };
   }
+}
+
+function huella(html: string): string {
+  return createHash('sha256').update(html).digest('hex');
+}
+
+/** Firma de los primeros 8 bytes de un PNG: no se guarda cualquier archivo como factura. */
+function esPng(buffer: Buffer): boolean {
+  return (
+    buffer.length > 8 &&
+    buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+  );
 }

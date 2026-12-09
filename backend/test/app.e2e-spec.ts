@@ -104,7 +104,6 @@ describe('AppModule (e2e)', () => {
     const venta = (desc: string) =>
       auth(request(app.getHttpServer()).post('/api/sales')).send({
         metodoPago: 'EFECTIVO',
-        generarFactura: false,
         items: [{ productId: prod.id, descripcion: desc, cantidad: 1, precioUnitario: 500 }],
       });
 
@@ -126,7 +125,6 @@ describe('AppModule (e2e)', () => {
     const venta = await auth(request(app.getHttpServer()).post('/api/sales')).send({
       metodoPago: 'CREDITO',
       clientId: cliente.id,
-      generarFactura: false,
       tasaImpuesto: 0,
       items: [{ descripcion: 'Cadena a crédito', cantidad: 1, precioUnitario: 3000 }],
     });
@@ -154,7 +152,6 @@ describe('AppModule (e2e)', () => {
 
     const venta = await auth(request(app.getHttpServer()).post('/api/sales')).send({
       metodoPago: 'EFECTIVO',
-      generarFactura: false,
       items: [{ productId: prod.id, descripcion: 'Pulsera e2e', cantidad: 2, precioUnitario: 800 }],
     });
     expect(venta.status).toBe(201);
@@ -176,7 +173,6 @@ describe('AppModule (e2e)', () => {
     const venta = await auth(request(app.getHttpServer()).post('/api/sales')).send({
       metodoPago: 'CREDITO',
       clientId: cliente.id,
-      generarFactura: false,
       tasaImpuesto: 0,
       items: [{ descripcion: 'Anillo a crédito', cantidad: 1, precioUnitario: 1200 }],
     });
@@ -215,7 +211,6 @@ describe('AppModule (e2e)', () => {
   it('rechaza una venta con un producto que ya no existe, con mensaje claro', async () => {
     const r = await auth(request(app.getHttpServer()).post('/api/sales')).send({
       metodoPago: 'EFECTIVO',
-      generarFactura: false,
       items: [
         { productId: 'no-existe', descripcion: 'Fantasma', cantidad: 1, precioUnitario: 100 },
       ],
@@ -275,5 +270,56 @@ describe('AppModule (e2e)', () => {
     } finally {
       rmSync(rutaOrigen, { force: true });
     }
+  });
+
+  it('la factura la dibuja el dispositivo: HTML, subida con huella y abono que la desactualiza', async () => {
+    const cliente = await prisma.client.create({
+      data: { nombre: 'Cliente factura e2e', telefono: '8093334444' },
+    });
+    const venta = await auth(request(app.getHttpServer()).post('/api/sales')).send({
+      metodoPago: 'CREDITO',
+      clientId: cliente.id,
+      tasaImpuesto: 0,
+      items: [{ descripcion: 'Aretes e2e', cantidad: 1, precioUnitario: 2000 }],
+    });
+    expect(venta.status).toBe(201);
+    // Ya no se dibuja al crear la venta.
+    expect(venta.body.invoice.pngUrl).toBeNull();
+    expect(venta.body.invoice.estado).toBe('PENDIENTE');
+
+    const { body: paraDibujar } = await auth(
+      request(app.getHttpServer()).get(`/api/invoices/venta/${venta.body.id}/html`),
+    );
+    expect(paraDibujar.html).toContain('Aretes e2e');
+    expect(paraDibujar.huella).toMatch(/^[0-9a-f]{64}$/);
+
+    // PNG minimo valido (1x1): solo importa la firma.
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      'base64',
+    );
+    const subir = (huella: string, archivo = png, nombre = 'f.png') =>
+      auth(request(app.getHttpServer()).post(`/api/invoices/venta/${venta.body.id}/imagen`))
+        .field('huella', huella)
+        .attach('imagen', archivo, nombre);
+
+    expect((await subir(paraDibujar.huella, Buffer.from('no soy un png'), 'x.png')).status).toBe(400);
+
+    const ok = await subir(paraDibujar.huella);
+    expect(ok.status).toBe(201);
+    expect(ok.body.estado).toBe('GENERADA');
+    expect(ok.body.pngUrl).toMatch(/invoices\/.+\.png\?v=\d+$/);
+
+    // Un abono cambia la factura (muestra el saldo): la imagen queda
+    // desactualizada y una subida con la huella vieja se rechaza.
+    const deuda = await prisma.clientDebt.findFirst({ where: { saleId: venta.body.id } });
+    const abono = await auth(
+      request(app.getHttpServer()).post(`/api/client-debts/${deuda!.id}/payments`),
+    ).send({ amount: 500, metodo: 'EFECTIVO' });
+    expect(abono.status).toBe(201);
+    const inv = await prisma.invoice.findUnique({ where: { saleId: venta.body.id } });
+    expect(inv!.pngUrl).toBeNull();
+    expect(inv!.estado).toBe('PENDIENTE');
+    expect((await subir(paraDibujar.huella)).status).toBe(409);
   });
 });

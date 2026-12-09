@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Loader2, X } from 'lucide-react';
 import { apiUrl, urlConToken } from '../lib/api';
+import { generarImagenFactura } from '../lib/facturaImagen';
 
 /** URL final de la imagen (absoluta o servida por el backend), con cache-buster opcional. */
 function resolverSrc(pngUrl: string, refreshKey?: number | string) {
@@ -55,37 +57,89 @@ export function FacturaLightbox({
 
 /**
  * Miniatura de la factura. Al hacer clic se abre a pantalla completa para
- * leerla bien. Si aun no hay imagen, muestra un aviso en su lugar.
+ * leerla bien.
+ *
+ * Si la venta todavia no tiene imagen (recien creada, o desactualizada tras
+ * un abono o una correccion) y se pasa `saleId`, la dibuja este mismo
+ * dispositivo, la sube y la muestra (ver lib/facturaImagen.ts).
  */
 export function FacturaImagen({
+  saleId,
   pngUrl,
   refreshKey,
   className = '',
 }: {
+  saleId?: string;
   pngUrl?: string | null;
   refreshKey?: number | string;
   className?: string;
 }) {
+  const queryClient = useQueryClient();
   const [ampliada, setAmpliada] = useState(false);
+  const [generada, setGenerada] = useState<string | null>(null);
+  const [error, setError] = useState(false);
+  const [intento, setIntento] = useState(0);
 
-  if (!pngUrl) {
+  useEffect(() => {
+    if (pngUrl || !saleId) return;
+    let vivo = true;
+    setError(false);
+    // Si la imagen se invalido (abono) con el componente abierto, no seguir
+    // mostrando la que se habia dibujado antes.
+    setGenerada(null);
+    generarImagenFactura(saleId)
+      .then((invoice) => {
+        if (!vivo) return;
+        setGenerada(invoice.pngUrl ?? null);
+        // Que las demas pantallas (lista de ventas, cobros) vean la imagen nueva.
+        queryClient.invalidateQueries({ queryKey: ['sale', saleId] });
+        queryClient.invalidateQueries({ queryKey: ['sales'] });
+      })
+      .catch(() => vivo && setError(true));
+    return () => {
+      vivo = false;
+    };
+  }, [saleId, pngUrl, intento, queryClient]);
+
+  const src = pngUrl ?? generada;
+
+  if (!src) {
     return (
-      <div className="flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-porcelain-300 py-10 text-center text-muted">
-        <p className="text-xs">La factura aun no se genero o no se pudo dibujar.</p>
+      <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-porcelain-300 py-10 text-center text-muted">
+        {saleId && !error ? (
+          <>
+            <Loader2 size={18} className="animate-spin" />
+            <p className="text-xs">Generando la factura...</p>
+          </>
+        ) : (
+          <>
+            <p className="text-xs">No se pudo generar la imagen de la factura.</p>
+            {saleId && (
+              <button
+                type="button"
+                onClick={() => setIntento((n) => n + 1)}
+                className="text-xs font-semibold text-copper-600 hover:text-copper-700"
+              >
+                Reintentar
+              </button>
+            )}
+          </>
+        )}
       </div>
     );
   }
+  const pngUrlFinal = src;
 
   return (
     <>
       <img
-        src={resolverSrc(pngUrl, refreshKey)}
+        src={resolverSrc(pngUrlFinal, refreshKey)}
         alt="Factura"
         onClick={() => setAmpliada(true)}
         className={`cursor-zoom-in rounded-lg border border-porcelain-200 transition-opacity hover:opacity-90 ${className}`}
       />
       {ampliada && (
-        <FacturaLightbox pngUrl={pngUrl} refreshKey={refreshKey} onClose={() => setAmpliada(false)} />
+        <FacturaLightbox pngUrl={pngUrlFinal} refreshKey={refreshKey} onClose={() => setAmpliada(false)} />
       )}
     </>
   );

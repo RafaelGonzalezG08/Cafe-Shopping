@@ -86,14 +86,6 @@ export class CreateSaleDto {
 
   @ApiProperty({
     required: false,
-    default: true,
-    description: 'Genera automaticamente el PNG de la factura al crear la venta',
-  })
-  @IsOptional()
-  generarFactura?: boolean;
-
-  @ApiProperty({
-    required: false,
     description:
       'Marca la venta como pedido por entregar (queda en el registro de Pedidos hasta que se entregue).',
   })

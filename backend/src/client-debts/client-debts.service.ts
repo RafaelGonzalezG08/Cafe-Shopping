@@ -120,16 +120,9 @@ export class ClientDebtsService {
       nuevoEstado,
     });
 
-    // Regenera la factura para que el PNG/PDF refleje el abono y el saldo
-    // actualizado. No tumbamos el abono si falla el renderizado: ya quedo
-    // registrado en la base y la factura puede regenerarse despues.
-    if (debt.saleId) {
-      try {
-        await this.invoicesService.generateForSale(debt.saleId);
-      } catch (error) {
-        this.logger.error(`Fallo al regenerar factura tras abono de la deuda ${debtId}: ${error}`);
-      }
-    }
+    // La factura muestra los abonos y el saldo: la imagen vieja queda
+    // desactualizada y se vuelve a dibujar donde se necesite.
+    if (debt.saleId) await this.invoicesService.marcarDesactualizada(debt.saleId);
 
     return updated;
   }
@@ -182,17 +175,8 @@ export class ClientDebtsService {
       nuevoEstado,
     });
 
-    // Igual que al registrar el abono: la factura se regenera para reflejar
-    // el saldo actualizado, sin tumbar el borrado si el render falla.
-    if (debt.saleId) {
-      try {
-        await this.invoicesService.generateForSale(debt.saleId);
-      } catch (error) {
-        this.logger.error(
-          `Fallo al regenerar factura tras eliminar abono de la deuda ${debt.id}: ${error}`,
-        );
-      }
-    }
+    // Igual que al registrar el abono: la imagen vieja ya no refleja el saldo.
+    if (debt.saleId) await this.invoicesService.marcarDesactualizada(debt.saleId);
 
     return { id: paymentId, deleted: true };
   }

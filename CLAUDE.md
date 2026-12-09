@@ -17,8 +17,8 @@ Electron (desktop/main.js)
  ├─ backend  → proceso hijo Node (backend/dist/main.js), NestJS + Prisma + SQLite
  │             corre con el Node que ya trae Electron (ELECTRON_RUN_AS_NODE)
  ├─ frontend → build de Vite servido por un mini HTTP server (desktop/nativo.js)
- ├─ facturas → se renderizan en una BrowserWindow oculta de Electron
- │             (reemplazó a Puppeteer; ver desktop/nativo.js → renderizarParaBackend)
+ ├─ facturas → el backend arma el HTML; lo DIBUJA el dispositivo (PC o celular)
+ │             y sube el PNG (ver frontend/src/lib/facturaImagen.ts)
  └─ WhatsApp → agente AutoHotkey (send_whatsapp_agent.ahk / .exe) que vigila una
                cola de archivos en uploads/whatsapp-queue/ y pega el PNG + texto
                en WhatsApp Desktop
@@ -83,9 +83,15 @@ no tocan `dev.db`. El instalador se publica al empujar un tag `vX.Y.Z`
 - **Errores**: lanzar `BadRequestException`/`NotFoundException` con mensaje claro
   en español. `common/filters/http-exception.filter.ts` traduce los errores de
   Prisma (P2002/P2003/P2025) a mensajes legibles; todo lo demás es 500.
-- **Facturas**: sólo se pueden renderizar dentro de la app de escritorio (aporta
-  el Chromium). En `npm run start:dev` suelto, `RenderService` lanza un error
-  explicándolo y la venta se crea igual (la factura queda en estado ERROR).
+- **Facturas**: el backend NO dibuja (para poder vivir en la nube sin navegador).
+  `GET /invoices/venta/:saleId/html` da el HTML + una `huella`; el dispositivo lo
+  dibuja (`dibujarFacturaPng`, html-to-image a 3x) y lo sube con
+  `POST /invoices/venta/:saleId/imagen`. Si la venta cambió entre medio (abono,
+  corrección) la huella no coincide → 409 y se vuelve a dibujar. Al corregir o
+  abonar, `marcarDesactualizada()` borra `pngUrl` y la imagen se regenera donde se
+  necesite (`<FacturaImagen saleId>` y `asegurarImagenFactura()` antes de enviar).
+  El archivo sigue siendo `invoices/<numero>.png`: el agente de WhatsApp lo busca
+  por ese nombre, y en WebP WhatsApp lo trataría como sticker.
 
 ## Trampas conocidas
 

@@ -134,7 +134,7 @@ export function SaleDetailModal({ saleId, onClose }: { saleId: string; onClose: 
           </div>
 
           <p className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wide text-muted">Factura</p>
-          <FacturaImagen pngUrl={sale.invoice?.pngUrl} className="mx-auto max-h-96" />
+          <FacturaImagen saleId={sale.id} pngUrl={sale.invoice?.pngUrl} className="mx-auto max-h-96" />
         </div>
         </div>
       </Card>

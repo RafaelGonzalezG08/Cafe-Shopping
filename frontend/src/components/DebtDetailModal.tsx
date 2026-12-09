@@ -12,6 +12,7 @@ import {
 import { formatMoney, formatDateTime, METODO_PAGO_LABEL } from '../lib/format';
 import { Button, Card, Select, ConfirmPasswordModal, Skeleton } from './ui';
 import { FacturaImagen } from './FacturaImagen';
+import { asegurarImagenFactura } from '../lib/facturaImagen';
 import { useAuthStore } from '../store/auth.store';
 import type { ClientDebt, MetodoPago, Payment, Sale } from '../types';
 
@@ -218,6 +219,7 @@ export function DebtDetailModal({ debt, onClose }: { debt: ClientDebt; onClose: 
           {sale?.fecha && <p className="mb-2 text-xs text-muted">{formatDateTime(sale.fecha)}</p>}
           <div className="flex flex-1 items-center justify-center">
             <FacturaImagen
+              saleId={sale?.id}
               pngUrl={sale?.invoice?.pngUrl}
               refreshKey={imgRefreshKey}
               className="max-h-[70vh] shadow-ticket"
@@ -249,7 +251,12 @@ function ReminderButton({ debt, className }: { debt: ClientDebt; className: stri
   const queryClient = useQueryClient();
 
   const sendReminder = useMutation({
-    mutationFn: (_pestanaRespaldo: Window | null) => cobrosApi.remind(debt.id),
+    mutationFn: async (_pestanaRespaldo: Window | null) => {
+      // El recordatorio adjunta la factura: tiene que estar dibujada (y al
+      // dia, con el ultimo abono) antes de pedir el envio.
+      if (debt.sale?.id) await asegurarImagenFactura(debt.sale.id);
+      return cobrosApi.remind(debt.id);
+    },
     onSuccess: async (resultado, pestanaRespaldo) => {
       if (esEnvioDirecto(resultado)) {
         await enviarWhatsappDesdeCelular(resultado, pestanaRespaldo);

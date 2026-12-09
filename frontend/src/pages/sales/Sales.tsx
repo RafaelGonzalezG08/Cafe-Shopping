@@ -13,6 +13,7 @@ import { formatMoney, formatDate, formatTime, METODO_PAGO_LABEL } from '../../li
 import { Card, PageHeader, Badge, EmptyState, Skeleton } from '../../components/ui';
 import { SaleDetailModal } from '../../components/SaleDetailModal';
 import { usePaginacion } from '../../lib/usePaginacion';
+import { asegurarImagenFactura } from '../../lib/facturaImagen';
 import { Paginador } from '../../components/Paginador';
 import type { EstadoFactura, Sale } from '../../types';
 
@@ -40,8 +41,11 @@ export default function Sales() {
   const pag = usePaginacion(sales, [from, to]);
 
   const sendWhatsapp = useMutation({
-    mutationFn: ({ saleId }: { saleId: string; pestanaRespaldo: Window | null }) =>
-      salesApi.sendWhatsapp(saleId),
+    mutationFn: async ({ saleId }: { saleId: string; pestanaRespaldo: Window | null }) => {
+      // La factura se adjunta: tiene que estar dibujada antes de pedir el envio.
+      await asegurarImagenFactura(saleId);
+      return salesApi.sendWhatsapp(saleId);
+    },
     onSuccess: async (resultado, variables) => {
       if (esEnvioDirecto(resultado)) {
         await enviarWhatsappDesdeCelular(resultado, variables.pestanaRespaldo);
