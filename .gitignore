@@ -22,6 +22,7 @@ backend/backups/
 # tambien las migraciones: al clonar o hacer pull en otra PC llegaba el codigo
 # nuevo pero no el SQL que crea las tablas que ese codigo necesita.
 !backend/prisma/migrations/**/*.sql
+!cloud-api/migrations/*.sql
 /uploads/
 
 # Archivos de registros y temporales
