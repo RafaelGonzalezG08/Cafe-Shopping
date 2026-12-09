@@ -1,7 +1,7 @@
-import bcrypt from 'bcryptjs';
 import type { Env } from '../tipos';
 import { EstadoFactura, METODOS_PAGO, MetodoPago } from '../enums';
-import { errorDatos, noEncontrado, prohibido } from '../errores';
+import { errorDatos, noEncontrado } from '../errores';
+import { verificarClave as verificarClaveDe } from '../comun/clave';
 import { ahora, auditar, fila, filas, nuevoId } from '../db';
 import { enTandas, marcadores } from '../comun/lotes';
 import { anioRd, desdeMs, hastaMs } from '../comun/fechas';
@@ -210,12 +210,8 @@ function moverStock(db: D1Database, items: { productId?: string | null; cantidad
     .map((i) => db.prepare(`UPDATE products SET stock = stock + ?1, updated_at = ?2 WHERE id = ?3`).bind(signo * i.cantidad, ahora(), i.productId));
 }
 
-async function verificarClave(db: D1Database, userId: string, clave: unknown) {
-  if (typeof clave !== 'string' || clave.length < 1) throw errorDatos('Debes ingresar la clave del administrador.');
-  const u = await db.prepare(`SELECT password_hash FROM users WHERE id = ?1`).bind(userId).first<{ password_hash: string }>();
-  if (!u) throw noEncontrado('Usuario no encontrado.');
-  if (!(await bcrypt.compare(clave, u.password_hash))) throw prohibido('Clave de administrador incorrecta.');
-}
+const verificarClave = (db: D1Database, userId: string, clave: unknown) =>
+  verificarClaveDe(db, userId, clave, { faltaMsg: 'Debes ingresar la clave del administrador.', malaMsg: 'Clave de administrador incorrecta.' });
 
 /** Venta completa: cliente, usuario, lineas, factura y abonos. */
 export async function obtenerVenta(db: D1Database, id: string) {

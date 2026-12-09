@@ -11,6 +11,8 @@ import { rutasClientes } from './clientes/rutas';
 import { rutasVentas } from './ventas/rutas';
 import { rutasFacturas } from './facturas/rutas';
 import { marcarVencidas, rutasCobros } from './cobros/rutas';
+import { rutasGastos } from './gastos/rutas';
+import { rutasPedidos } from './pedidos/rutas';
 
 // API de Cafe Shopping en Cloudflare Workers. Mismas rutas que el backend
 // de escritorio (/api/... y /uploads/...), asi el frontend solo cambia la
@@ -25,6 +27,8 @@ api.route('/clients', rutasClientes);
 api.route('/sales', rutasVentas);
 api.route('/invoices', rutasFacturas);
 api.route('/client-debts', rutasCobros);
+api.route('/expenses', rutasGastos);
+api.route('/orders', rutasPedidos);
 
 const app = new Hono<AppEnv>();
 app.use('*', cors({ origin: '*', allowHeaders: ['Authorization', 'Content-Type'], maxAge: 86400 }));

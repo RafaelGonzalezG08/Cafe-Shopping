@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
-import bcrypt from 'bcryptjs';
 import type { AppEnv } from '../tipos';
 import { ESTADOS_DEUDA, ESTADOS_DEUDA_CON_SALDO, EstadoDeuda, METODOS_PAGO, Rol, type MetodoPago } from '../enums';
-import { errorDatos, noEncontrado, prohibido } from '../errores';
+import { errorDatos, noEncontrado } from '../errores';
+import { verificarClave } from '../comun/clave';
 import { ahora, auditar, fila, nuevoId } from '../db';
 import { requiereRol, requiereSesion } from '../auth/middleware';
 import { enTandas, marcadores } from '../comun/lotes';
@@ -118,11 +118,8 @@ rutasCobros.delete('/payments/:paymentId', requiereRol(Rol.ADMIN, Rol.CONTABILID
   const b = ((await c.req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
   const sobran = Object.keys(b).filter((k) => k !== 'password');
   if (sobran.length) throw errorDatos(sobran.map((k) => `property ${k} should not exist`));
-  if (typeof b.password !== 'string' || b.password.length < 1) throw errorDatos('Debes ingresar tu clave.');
   const userId = c.get('usuario').userId;
-  const u = await c.env.DB.prepare(`SELECT password_hash FROM users WHERE id = ?1`).bind(userId).first<{ password_hash: string }>();
-  if (!u) throw noEncontrado('Usuario no encontrado.');
-  if (!(await bcrypt.compare(b.password, u.password_hash))) throw prohibido('Clave incorrecta.');
+  await verificarClave(c.env.DB, userId, b.password);
 
   const abono = await c.env.DB.prepare(`SELECT sale_id, amount FROM payments WHERE id = ?1`).bind(paymentId).first<{ sale_id: string; amount: number }>();
   if (!abono) throw noEncontrado('Abono no encontrado.');
