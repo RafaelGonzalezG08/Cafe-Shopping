@@ -3,9 +3,9 @@ import type { AppEnv } from '../tipos';
 import { Rol } from '../enums';
 import { requiereRol, requiereSesion } from '../auth/middleware';
 import * as ventas from './servicio';
+import { mensajeVenta } from '../facturas/rutas';
 
-// Puerto de backend/src/sales/sales.controller.ts. El envio por WhatsApp
-// (POST /:id/send-invoice-whatsapp) va con el modulo de facturas.
+// Puerto de backend/src/sales/sales.controller.ts.
 export const rutasVentas = new Hono<AppEnv>();
 rutasVentas.use('*', requiereSesion);
 const soloAdmin = requiereRol(Rol.ADMIN);
@@ -30,3 +30,6 @@ rutasVentas.put('/:id', soloAdmin, async (c) =>
 rutasVentas.delete('/:id', soloAdmin, async (c) =>
   c.json(await ventas.eliminarVenta(c.env, c.req.param('id'), await cuerpo(c), c.get('usuario').userId)),
 );
+
+/** Envio de la factura por WhatsApp: en la nube siempre directo desde el dispositivo (ver facturas/rutas.ts). */
+rutasVentas.post('/:id/send-invoice-whatsapp', async (c) => c.json(await mensajeVenta(c.env.DB, c.req.param('id')), 201));

@@ -9,6 +9,8 @@ import { rutasProductos } from './productos/rutas';
 import { rutasCategorias } from './categorias/rutas';
 import { rutasClientes } from './clientes/rutas';
 import { rutasVentas } from './ventas/rutas';
+import { rutasFacturas } from './facturas/rutas';
+import { marcarVencidas, rutasCobros } from './cobros/rutas';
 
 // API de Cafe Shopping en Cloudflare Workers. Mismas rutas que el backend
 // de escritorio (/api/... y /uploads/...), asi el frontend solo cambia la
@@ -21,6 +23,8 @@ api.route('/products', rutasProductos);
 api.route('/categories', rutasCategorias);
 api.route('/clients', rutasClientes);
 api.route('/sales', rutasVentas);
+api.route('/invoices', rutasFacturas);
+api.route('/client-debts', rutasCobros);
 
 const app = new Hono<AppEnv>();
 app.use('*', cors({ origin: '*', allowHeaders: ['Authorization', 'Content-Type'], maxAge: 86400 }));
@@ -53,4 +57,13 @@ app.get('/uploads/*', async (c) => {
   return new Response(objeto.body, { headers });
 });
 
-export default app;
+/**
+ * Tareas programadas (Cron Triggers, ver wrangler.jsonc). Reemplazan los
+ * @Cron del backend de escritorio, que solo corrian con la PC encendida.
+ */
+async function programado(_evento: ScheduledController, env: AppEnv['Bindings'], _ctx: ExecutionContext) {
+  const vencidas = await marcarVencidas(env.DB);
+  if (vencidas > 0) console.log(`${vencidas} deuda(s) marcadas como VENCIDA.`);
+}
+
+export default { fetch: app.fetch, scheduled: programado } satisfies ExportedHandler<AppEnv['Bindings']>;
