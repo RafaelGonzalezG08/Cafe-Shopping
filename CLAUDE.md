@@ -103,6 +103,15 @@ no tocan `dev.db`. El instalador se publica al empujar un tag `vX.Y.Z`
   actualizar la app la base se conserva, así que no vuelve a pedirse. Los
   usuarios demo de `prisma/seed.ts` son solo para desarrollo.
 
+- **Una sesión por cuenta.** Cada token lleva `sid` (tabla `sesiones`) y
+  `JwtStrategy` lo valida en cada petición. Login con la cuenta abierta en otro
+  dispositivo → 409 `detalle.codigo = SESION_ACTIVA`; con `forzar: true` cierra
+  la otra. La sesión vence sola por 30 min sin interacción o 5 min sin latido
+  (`POST /auth/latido` cada 60 s, ver `useCierrePorInactividad`); reglas en
+  `auth/sesiones.util.ts`. Cualquier cierre de sesión debe pasar por
+  `cerrarSesion()` del frontend (avisa al servidor), no por `logout()` del
+  store a secas, o la cuenta queda bloqueada hasta que venza.
+
 - El **carrito del POS se guarda en localStorage** (`usePersistedState`, clave
   con prefijo `cafe-shopping:borrador:`, TTL 12h). Si se borran productos
   después (limpiar duplicados, importar inventario), el carrito guarda IDs

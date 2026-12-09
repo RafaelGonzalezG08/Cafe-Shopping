@@ -1,4 +1,4 @@
-import { Body, Controller, ForbiddenException, Get, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, ForbiddenException, Get, Param, Post, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { AuthService } from './auth.service';
@@ -11,6 +11,11 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { CurrentUser, AuthenticatedUser } from '../common/decorators/current-user.decorator';
 import { Role } from '../common/enums';
+
+
+function cliente(req: Request) {
+  return { userAgent: req.headers['user-agent'], ip: req.ip };
+}
 
 @ApiTags('auth')
 @Controller('auth')
@@ -38,13 +43,51 @@ export class AuthController {
         'La configuracion inicial solo se puede hacer desde la computadora donde esta instalada la aplicacion.',
       );
     }
-    return this.authService.configuracionInicial(dto);
+    return this.authService.configuracionInicial(dto, cliente(req));
   }
 
   @Post('login')
   @ApiOperation({ summary: 'Iniciar sesion y obtener un token JWT' })
-  login(@Body() dto: LoginDto) {
-    return this.authService.login(dto);
+  login(@Body() dto: LoginDto, @Req() req: Request) {
+    return this.authService.login(dto, cliente(req));
+  }
+
+  /**
+   * Latido del dispositivo (cada minuto, ver useLatidoSesion en el frontend):
+   * mantiene viva la sesion y lleva la hora de la ultima vez que el usuario
+   * toco la app, para el cierre por inactividad.
+   */
+  @Post('latido')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  latido(@CurrentUser() user: AuthenticatedUser, @Body('interaccion') interaccion?: string) {
+    return this.authService.latido(user.sesionId, interaccion);
+  }
+
+  @Post('logout')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  async logout(@CurrentUser() user: AuthenticatedUser) {
+    await this.authService.cerrarSesionPropia(user.sesionId);
+    return { ok: true };
+  }
+
+  @Get('sesiones')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Usuarios conectados ahora mismo (solo ADMIN).' })
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  sesiones(@CurrentUser() user: AuthenticatedUser) {
+    return this.authService.sesionesActivas(user.sesionId);
+  }
+
+  @Delete('sesiones/:id')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Cerrar la sesion de otro usuario (solo ADMIN).' })
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  cerrarSesion(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.authService.cerrarPorAdmin(id, user.userId);
   }
 
   @Post('register')

@@ -21,7 +21,7 @@ export function inactividadSuperada(
   return ultima !== null && ahora - ultima >= limiteMs;
 }
 
-function leerActividad(): number | null {
+export function leerActividad(): number | null {
   try {
     const raw = sessionStorage.getItem(CLAVE_ACTIVIDAD);
     const n = raw === null ? NaN : Number(raw);
@@ -67,26 +67,31 @@ export function leerUltimoCorreo(): string {
   }
 }
 
-/** Deja una marca para que el login explique por que se cerro la sesion. */
-export function avisarSesionExpirada(): void {
+/**
+ * Deja el motivo por el que se cerro la sesion para que el login lo explique
+ * (ej. "Tu cuenta se abrio en otro dispositivo"). Por defecto, inactividad.
+ */
+export function guardarAvisoCierre(
+  mensaje = `Cerramos tu sesion por ${MINUTOS_INACTIVIDAD} minutos sin actividad.`,
+): void {
   try {
-    sessionStorage.setItem(CLAVE_EXPIRADA, '1');
+    sessionStorage.setItem(CLAVE_EXPIRADA, mensaje);
   } catch {
     /* solo se pierde el mensaje */
   }
 }
 
-/** Solo lee la marca (sin borrarla): es seguro llamarla durante el render. */
-export function hayAvisoSesionExpirada(): boolean {
+/** Solo lee el aviso (sin borrarlo): es seguro llamarla durante el render. */
+export function leerAvisoCierre(): string | null {
   try {
-    return sessionStorage.getItem(CLAVE_EXPIRADA) === '1';
+    return sessionStorage.getItem(CLAVE_EXPIRADA);
   } catch {
-    return false;
+    return null;
   }
 }
 
-/** Borra la marca para que el aviso salga una sola vez (llamar desde un efecto). */
-export function borrarAvisoSesionExpirada(): void {
+/** Borra el aviso para que salga una sola vez (llamar desde un efecto). */
+export function borrarAvisoCierre(): void {
   try {
     sessionStorage.removeItem(CLAVE_EXPIRADA);
   } catch {

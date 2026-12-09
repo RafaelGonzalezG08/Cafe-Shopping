@@ -20,11 +20,15 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     let status: number;
     let message: unknown;
+    // Datos extra para que el frontend reaccione a un error puntual (ej. el
+    // codigo SESION_ACTIVA con el dispositivo donde esta abierta la cuenta).
+    let detalle: unknown;
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
       const res = exception.getResponse();
       message = (res as any)?.message || exception.message;
+      detalle = (res as any)?.detalle;
     } else if (exception instanceof Prisma.PrismaClientKnownRequestError) {
       // Errores conocidos de la base de datos. Sin esto llegaban al cliente
       // como un 500 "Ocurrio un error inesperado en el servidor" sin ninguna
@@ -62,6 +66,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       path: request.url,
       timestamp: new Date().toISOString(),
       message,
+      ...(detalle !== undefined ? { detalle } : {}),
     });
   }
 }

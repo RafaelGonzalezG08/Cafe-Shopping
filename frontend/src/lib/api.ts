@@ -1,6 +1,7 @@
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { useAuthStore } from '../store/auth.store';
+import { guardarAvisoCierre } from './sesion';
 
 declare module 'axios' {
   export interface AxiosRequestConfig {
@@ -43,6 +44,11 @@ api.interceptors.response.use(
     const message = error?.response?.data?.message || 'Ocurrio un error inesperado.';
 
     if (status === 401) {
+      // La sesion la cerro el servidor (la cuenta entro en otro dispositivo,
+      // un admin la cerro, inactividad, app cerrada): el login dice por que.
+      if (error?.response?.data?.detalle?.codigo === 'SESION_CERRADA') {
+        guardarAvisoCierre(String(message));
+      }
       useAuthStore.getState().logout();
     }
     // Sin "response" es que la peticion ni siquiera llego a la PC (WiFi

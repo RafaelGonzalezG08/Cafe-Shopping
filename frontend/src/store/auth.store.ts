@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { AuthUser } from '../types';
 import {
   actividadVencida,
-  avisarSesionExpirada,
+  guardarAvisoCierre,
   marcarActividad,
   olvidarActividad,
 } from '../lib/sesion';
@@ -33,7 +33,7 @@ function loadInitial(): { token: string | null; user: AuthUser | null } {
     // Recargar la pagina no debe saltarse el limite de inactividad.
     if (actividadVencida()) {
       sessionStorage.removeItem(STORAGE_KEY);
-      avisarSesionExpirada();
+      guardarAvisoCierre();
       return { token: null, user: null };
     }
     return JSON.parse(raw);

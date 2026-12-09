@@ -4,13 +4,13 @@ import { Gem, Loader2 } from 'lucide-react';
 import { authApi } from '../api/auth.api';
 import { useAuthStore } from '../store/auth.store';
 import {
-  borrarAvisoSesionExpirada,
-  hayAvisoSesionExpirada,
+  borrarAvisoCierre,
   guardarUltimoCorreo,
+  leerAvisoCierre,
   leerUltimoCorreo,
-  MINUTOS_INACTIVIDAD,
 } from '../lib/sesion';
 import { Button } from '../components/ui';
+import { haceCuanto } from '../lib/format';
 
 function Encabezado({ subtitulo }: { subtitulo: string }) {
   return (
@@ -64,29 +64,43 @@ function IniciarSesion() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sesionExpirada] = useState(hayAvisoSesionExpirada);
+  const [avisoCierre] = useState(leerAvisoCierre);
   // Se borra en un efecto, no al leerla: en desarrollo React ejecuta los
   // inicializadores de useState dos veces y la segunda ya no la encontraba.
   useEffect(() => {
-    borrarAvisoSesionExpirada();
+    borrarAvisoCierre();
   }, []);
+  // La cuenta ya esta abierta en otro dispositivo (respuesta 409 SESION_ACTIVA).
+  const [otraSesion, setOtraSesion] = useState<{ dispositivo: string; ultimaInteraccion: string } | null>(null);
 
   const correoUsado = recordado || email.trim();
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
+  async function entrar(forzar: boolean) {
     setLoading(true);
     setError(null);
     try {
-      const data = await authApi.login(correoUsado, password);
+      const data = await authApi.login(correoUsado, password, forzar);
       guardarUltimoCorreo(correoUsado);
       login(data.accessToken, data.user);
       navigate('/');
-    } catch {
-      setError(recordado ? 'Contraseña incorrecta.' : 'Correo o contraseña incorrectos.');
+    } catch (err: any) {
+      const detalle = err?.response?.data?.detalle;
+      if (err?.response?.status === 409 && detalle?.codigo === 'SESION_ACTIVA') {
+        setOtraSesion({ dispositivo: detalle.dispositivo, ultimaInteraccion: detalle.ultimaInteraccion });
+      } else if (!err?.response) {
+        setError('No hay conexion con la computadora del negocio. Revisa la red y reintenta.');
+      } else {
+        setError(recordado ? 'Contraseña incorrecta.' : 'Correo o contraseña incorrectos.');
+      }
     } finally {
       setLoading(false);
     }
+  }
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setOtraSesion(null);
+    void entrar(false);
   }
 
   return (
@@ -97,10 +111,9 @@ function IniciarSesion() {
         />
 
         <form onSubmit={handleSubmit} className="rounded-xl2 bg-porcelain-100 p-6 shadow-neu">
-          {sesionExpirada && (
+          {avisoCierre && (
             <p className="mb-4 rounded-lg bg-copper-100 px-3 py-2 text-xs text-copper-700">
-              Cerramos tu sesion por {MINUTOS_INACTIVIDAD} minutos sin actividad. Escribe tu contraseña para
-              seguir donde estabas.
+              {avisoCierre} Escribe tu contraseña para seguir donde estabas.
             </p>
           )}
 
@@ -150,10 +163,31 @@ function IniciarSesion() {
 
           {error && <p className="mb-3 text-sm text-brick-500">{error}</p>}
 
-          <Button type="submit" disabled={loading} className="mt-3 w-full">
-            {loading && <Loader2 size={16} className="animate-spin" />}
-            Entrar
-          </Button>
+          {otraSesion ? (
+            <div className="mt-3 rounded-lg border border-copper-300 bg-copper-50 p-3 text-sm">
+              <p className="font-semibold text-ink">Tu cuenta ya esta abierta en otro dispositivo</p>
+              <p className="mt-0.5 text-xs text-muted">
+                {otraSesion.dispositivo} · ultima actividad {haceCuanto(otraSesion.ultimaInteraccion)}
+              </p>
+              <p className="mt-2 text-xs text-muted">
+                Solo se puede usar la cuenta en un lugar a la vez. Si entras aqui, esa sesion se cierra.
+              </p>
+              <div className="mt-3 flex gap-2">
+                <Button type="button" variant="secondary" size="sm" className="flex-1" onClick={() => setOtraSesion(null)}>
+                  Cancelar
+                </Button>
+                <Button type="button" size="sm" className="flex-1" disabled={loading} onClick={() => void entrar(true)}>
+                  {loading && <Loader2 size={14} className="animate-spin" />}
+                  Cerrar la otra y entrar
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Button type="submit" disabled={loading} className="mt-3 w-full">
+              {loading && <Loader2 size={16} className="animate-spin" />}
+              Entrar
+            </Button>
+          )}
         </form>
       </div>
     </div>

@@ -59,11 +59,10 @@ describe('AppModule (e2e)', () => {
     // El usuario de sistema "ventas-web" lo crea la migracion y NO cuenta.
     expect(estadoInicial).toBe(true);
     expect(token).toBeTruthy();
-    const yo = await request(app.getHttpServer())
-      .post('/api/auth/login')
-      .send({ email: 'admin@cafeshopping.com', password: 'cafe1234' });
-    expect(yo.status).toBe(201);
-    expect(yo.body.user.role).toBe('ADMIN');
+    // El token del setup ya es una sesion valida (una ruta solo de ADMIN responde).
+    const sesiones = await auth(request(app.getHttpServer()).get('/api/auth/sesiones'));
+    expect(sesiones.status).toBe(200);
+    expect(sesiones.body[0].usuario.role).toBe('ADMIN');
   });
 
   it('ya configurada (p. ej. tras actualizar la app) no vuelve a pedir ni permite otro setup', async () => {
@@ -322,4 +321,84 @@ describe('AppModule (e2e)', () => {
     expect(inv!.estado).toBe('PENDIENTE');
     expect((await subir(paraDibujar.huella)).status).toBe(409);
   });
+
+  it('una sola sesion por cuenta: bloquea, forzar, latido, inactividad, logout y cierre por admin', async () => {
+    const PC = 'Mozilla/5.0 (Windows NT 10.0) AppleWebKit Electron/31.7.7 Chrome/126';
+    const CEL = 'Mozilla/5.0 (Linux; Android 14; RMX3710; wv) AppleWebKit Chrome/120 Mobile';
+    const crear = await auth(request(app.getHttpServer()).post('/api/auth/register')).send({
+      nombre: 'Cajera e2e',
+      email: 'cajera-e2e@x.com',
+      password: 'cajera123',
+      role: 'CAJERO',
+    });
+    expect(crear.status).toBe(201);
+    // Crear un usuario no inicia sesion con el.
+    expect(crear.body.accessToken).toBeUndefined();
+
+    const entrar = (ua: string, forzar?: boolean) =>
+      request(app.getHttpServer())
+        .post('/api/auth/login')
+        .set('User-Agent', ua)
+        .send({ email: 'cajera-e2e@x.com', password: 'cajera123', ...(forzar ? { forzar } : {}) });
+    const usar = (t: string) =>
+      request(app.getHttpServer()).get('/api/clients').set('Authorization', `Bearer ${t}`);
+
+    const enPc = await entrar(PC);
+    expect(enPc.status).toBe(201);
+    const tokenPc = enPc.body.accessToken;
+
+    // Misma cuenta en el celular: bloqueado, diciendo donde esta abierta.
+    const bloqueado = await entrar(CEL);
+    expect(bloqueado.status).toBe(409);
+    expect(bloqueado.body.detalle).toMatchObject({
+      codigo: 'SESION_ACTIVA',
+      dispositivo: 'Computadora (app de escritorio)',
+    });
+
+    const conectados = await auth(request(app.getHttpServer()).get('/api/auth/sesiones'));
+    expect(conectados.body.map((s: any) => s.usuario.email)).toContain('cajera-e2e@x.com');
+
+    // "Cerrar la otra sesion y entrar aqui": la PC queda fuera.
+    const enCel = await entrar(CEL, true);
+    expect(enCel.status).toBe(201);
+    const tokenCel = enCel.body.accessToken;
+    const fuera = await usar(tokenPc);
+    expect(fuera.status).toBe(401);
+    expect(fuera.body.detalle).toMatchObject({ codigo: 'SESION_CERRADA', motivo: 'OTRO_DISPOSITIVO' });
+    expect((await usar(tokenCel)).status).toBe(200);
+
+    const latido = await request(app.getHttpServer())
+      .post('/api/auth/latido')
+      .set('Authorization', `Bearer ${tokenCel}`)
+      .send({ interaccion: new Date().toISOString() });
+    expect(latido.status).toBe(201);
+
+    // 31 min sin tocar la app (aunque siga latiendo): se cierra sola, y una
+    // sesion vencida no bloquea volver a entrar.
+    const sid = (await prisma.sesion.findFirst({ where: { cerradaEn: null, user: { email: 'cajera-e2e@x.com' } } }))!.id;
+    await prisma.sesion.update({
+      where: { id: sid },
+      data: { ultimaInteraccion: new Date(Date.now() - 31 * 60_000) },
+    });
+    const vencida = await usar(tokenCel);
+    expect(vencida.status).toBe(401);
+    expect(vencida.body.detalle.motivo).toBe('INACTIVIDAD');
+
+    const otraVez = await entrar(CEL);
+    expect(otraVez.status).toBe(201);
+
+    // Cerrar sesion invalida el token.
+    const t2 = otraVez.body.accessToken;
+    expect((await request(app.getHttpServer()).post('/api/auth/logout').set('Authorization', `Bearer ${t2}`)).status).toBe(201);
+    expect((await usar(t2)).status).toBe(401);
+
+    // Un admin puede cerrar la sesion de otro.
+    const t3 = (await entrar(PC)).body.accessToken;
+    const sid3 = (await prisma.sesion.findFirst({ where: { cerradaEn: null, user: { email: 'cajera-e2e@x.com' } } }))!.id;
+    expect((await auth(request(app.getHttpServer()).delete(`/api/auth/sesiones/${sid3}`))).status).toBe(200);
+    const echada = await usar(t3);
+    expect(echada.status).toBe(401);
+    expect(echada.body.detalle.motivo).toBe('ADMIN');
+  });
 });
+

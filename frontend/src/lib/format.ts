@@ -56,3 +56,11 @@ export const METODO_PAGO_LABEL: Record<string, string> = {
   CREDITO: 'Credito',
   OTRO: 'Otro',
 };
+
+/** "hace 3 min", "hace 1 h", "justo ahora". */
+export function haceCuanto(iso: string): string {
+  const min = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
+  if (min < 1) return 'justo ahora';
+  if (min < 60) return `hace ${min} min`;
+  return `hace ${Math.floor(min / 60)} h`;
+}

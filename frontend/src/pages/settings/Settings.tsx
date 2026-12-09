@@ -37,6 +37,7 @@ import { CatalogoWeb } from './components/CatalogoWeb';
 import { AgregarDatos } from './components/AgregarDatos';
 import { CambiarClave } from './components/CambiarClave';
 import { NewUserForm } from './components/NewUserForm';
+import { UsuariosConectados } from './components/UsuariosConectados';
 
 /**
  * Seccion plegable de Configuracion. Todas arrancan cerradas menos la que se
@@ -327,6 +328,7 @@ export default function Settings() {
         </Seccion>
 
         <Seccion titulo="Usuarios y roles" icono={Users} resumen={`${users.length} usuario(s)`}>
+          <UsuariosConectados />
           <div className="mb-3 divide-y divide-porcelain-200">
             {users.map((u) => (
               <div key={u.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-2 text-sm">

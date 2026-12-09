@@ -5,6 +5,8 @@ export interface AuthenticatedUser {
   email: string;
   role: string;
   nombre: string;
+  /** Sesion (dispositivo) desde la que llega la peticion. */
+  sesionId: string;
 }
 
 export const CurrentUser = createParamDecorator(

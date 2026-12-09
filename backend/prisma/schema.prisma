@@ -40,8 +40,31 @@ model User {
   sales      Sale[]
   expenses   Expense[]
   auditLogs  AuditLog[]
+  sesiones   Sesion[]
 
   @@map("users")
+}
+
+// Sesion abierta de un usuario en un dispositivo. Una cuenta solo puede tener
+// UNA sesion activa a la vez (ver AuthService.login). La sesion se da por
+// cerrada sola si pasan 30 min sin que el usuario toque la app, o 3 min sin
+// señal del dispositivo (app cerrada, celular apagado): ver sesiones.util.ts.
+model Sesion {
+  id                String    @id @default(cuid())
+  userId            String    @map("user_id")
+  dispositivo       String
+  ip                String?
+  creadaEn          DateTime  @default(now()) @map("creada_en")
+  ultimoLatido      DateTime  @default(now()) @map("ultimo_latido")
+  ultimaInteraccion DateTime  @default(now()) @map("ultima_interaccion")
+  cerradaEn         DateTime? @map("cerrada_en")
+  // CERRADA_POR_USUARIO | INACTIVIDAD | SIN_SEÑAL | OTRO_DISPOSITIVO | ADMIN
+  motivoCierre      String?   @map("motivo_cierre")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sesiones")
+  @@index([userId, cerradaEn])
 }
 
 model Client {

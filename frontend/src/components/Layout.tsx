@@ -26,6 +26,7 @@ import { api, apiUrl, urlConToken } from '../lib/api';
 import { useTheme } from '../lib/useTheme';
 import { useConexionPc } from '../lib/useConexionPc';
 import { useCierrePorInactividad } from '../lib/useCierrePorInactividad';
+import { cerrarSesion } from '../lib/cerrarSesion';
 import { Button, Card } from './ui';
 import type { BusinessProfile, Role } from '../types';
 
@@ -54,7 +55,7 @@ const NAV_ITEMS: NavItem[] = [
 const ROLES_CONFIGURACION: Role[] = ['ADMIN'];
 
 export function Layout() {
-  const { user, logout } = useAuthStore();
+  const { user } = useAuthStore();
   const { esOscuro, alternar } = useTheme();
   const [confirmandoSalir, setConfirmandoSalir] = useState(false);
   /** En celular el menu lateral empieza escondido; en PC (md+) siempre se ve, sin importar esto. */
@@ -217,7 +218,7 @@ export function Layout() {
                 <Button variant="secondary" className="flex-1" onClick={() => setConfirmandoSalir(false)}>
                   Cancelar
                 </Button>
-                <Button variant="danger" className="flex-1" onClick={logout}>
+                <Button variant="danger" className="flex-1" onClick={() => void cerrarSesion()}>
                   <LogOut size={16} />
                   Cerrar sesion
                 </Button>
