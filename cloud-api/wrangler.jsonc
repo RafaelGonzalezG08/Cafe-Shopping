@@ -14,6 +14,10 @@
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
+  ],
+  "r2_buckets": [
+    // Lo que era la carpeta uploads/: fotos de productos, logo y facturas.
+    { "binding": "ARCHIVOS", "bucket_name": "cafe-shopping-archivos" }
   ]
   // Secretos (npx wrangler secret put NOMBRE), nunca en este archivo:
   //   JWT_SECRET            firma de las sesiones

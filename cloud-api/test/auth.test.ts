@@ -1,24 +1,6 @@
-import { env, SELF } from 'cloudflare:test';
+import { env } from 'cloudflare:test';
+import { CEL, PC, pedir } from './ayuda';
 import { beforeAll, describe, expect, it } from 'vitest';
-
-const PC = 'Mozilla/5.0 (Windows NT 10.0) AppleWebKit Electron/31.7.7 Chrome/126';
-const CEL = 'Mozilla/5.0 (Linux; Android 14; RMX3710; wv) AppleWebKit Chrome/120 Mobile';
-
-async function pedir(
-  ruta: string,
-  { metodo = 'GET', token, cuerpo, ua }: { metodo?: string; token?: string; cuerpo?: unknown; ua?: string } = {},
-) {
-  const r = await SELF.fetch(`https://api.test/api${ruta}`, {
-    method: metodo,
-    headers: {
-      'content-type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(ua ? { 'user-agent': ua } : {}),
-    },
-    body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
-  });
-  return { status: r.status, body: (await r.json()) as any };
-}
 
 let admin: string;
 
