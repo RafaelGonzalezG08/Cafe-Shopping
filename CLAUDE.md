@@ -44,6 +44,12 @@ Electron (desktop/main.js)
   plan gratis: **10 ms de CPU por petición** (esperar a D1 no cuenta); bcrypt
   (~120 ms) se tolera porque los logins son pocos. Tests: `cd cloud-api && npm test`
   (corren en Miniflare con D1 local).
+  Sin transacciones interactivas: cada escritura va en UN `db.batch()` (todo o
+  nada). El stock lo protege el trigger `products_stock_no_negativo`
+  (migracion 0003) y el numero de factura se calcula dentro del INSERT. Listas
+  de ids en tandas de 90 (D1 admite 100 parametros). Archivos en R2 con la
+  misma clave que `uploads/`. Envio por WhatsApp desde la nube: siempre
+  "directo" (lo manda el dispositivo), el agente AHK de la PC no se alcanza.
 
 ## Comandos
 
