@@ -34,6 +34,16 @@ Electron (desktop/main.js)
   `Documentos` (`backend/src/catalogo/`). El negocio la sube a cualquier hosting.
 - **Relevo de pedidos** (`cloud-relay/`): Cloudflare Worker opcional que recibe
   los pedidos del catálogo y los guarda un rato para que la app los recoja sola.
+- **API en la nube** (`cloud-api/`, EN CONSTRUCCIÓN): reemplazo del backend
+  NestJS en Cloudflare Workers (plan gratis) + D1 + R2, para usar la app sin la
+  PC. Hono + SQL directo a D1 (sin Prisma: con D1 ignora las transacciones).
+  Mismas rutas `/api/...` y misma forma de respuesta que el backend; mismas
+  tablas (`migrations/0001` sale de `prisma migrate diff`). Fechas en
+  **milisegundos** y booleanos 0/1 como los guarda Prisma, para copiar los datos
+  reales tal cual (`db.ts → fila()` los convierte a ISO / boolean). Límite del
+  plan gratis: **10 ms de CPU por petición** (esperar a D1 no cuenta); bcrypt
+  (~120 ms) se tolera porque los logins son pocos. Tests: `cd cloud-api && npm test`
+  (corren en Miniflare con D1 local).
 
 ## Comandos
 

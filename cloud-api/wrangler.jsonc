@@ -1,0 +1,21 @@
+{
+  // API de Cafe Shopping en Cloudflare Workers (plan gratis). Reemplaza al
+  // backend NestJS de la app de escritorio: mismas rutas (/api/...), misma
+  // forma de las respuestas, misma base (D1 = SQLite) con las mismas tablas.
+  "name": "cafe-shopping-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cafe-shopping",
+      // Se completa al crear la base real (npx wrangler d1 create cafe-shopping).
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
+  // Secretos (npx wrangler secret put NOMBRE), nunca en este archivo:
+  //   JWT_SECRET            firma de las sesiones
+  //   CODIGO_CONFIGURACION  pedido para crear el primer administrador
+}
