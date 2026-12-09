@@ -86,7 +86,7 @@ rutasPedidos.get('/', async (c) => {
 });
 
 rutasPedidos.get('/summary', async (c) => {
-  const pedidos = await listar(c.env.DB);
+  const pedidos = (await listar(c.env.DB)) as (Awaited<ReturnType<typeof listar>>[number] & { estado: string })[];
   return c.json({
     total: pedidos.length,
     pendientes: pedidos.filter((o) => o.estado === EstadoPedido.PENDIENTE).length,
