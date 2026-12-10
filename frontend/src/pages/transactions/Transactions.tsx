@@ -5,7 +5,7 @@ import { Download, Search, ArrowDownCircle, ArrowUpCircle, Scale, Trash2, FileTe
 import { transactionsApi } from '../../api/transactions.api';
 import { usePersistedState } from '../../lib/usePersistedState';
 import { formatMoney, formatDate, formatTime, formatDateTime, METODO_PAGO_LABEL, ESTADO_FACTURA_LABEL } from '../../lib/format';
-import { Card, PageHeader, Badge, EmptyState, Select, ConfirmPasswordModal, Skeleton } from '../../components/ui';
+import { Card, PageHeader, Badge, EmptyState, Select, ConfirmPasswordModal, Skeleton, RangoFechas } from '../../components/ui';
 import { usePaginacion } from '../../lib/usePaginacion';
 import { Paginador } from '../../components/Paginador';
 import { FacturaLightbox } from '../../components/FacturaImagen';
@@ -214,13 +214,13 @@ export default function Transactions() {
 
       {/* Filtros */}
       <Card className="mb-5 space-y-3 p-4">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="fila-filtros">
           {PRESETS.map((p) => (
             <button
               key={p.id}
               onClick={() => aplicarPreset(p.id)}
               className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-                preset === p.id ? 'bg-copper-500 text-white' : 'bg-porcelain-200 text-muted hover:bg-porcelain-300'
+                preset === p.id ? 'bg-copper-600 text-sobre-acento' : 'bg-porcelain-200 text-muted hover:bg-porcelain-300'
               }`}
             >
               {p.label}
@@ -228,27 +228,18 @@ export default function Transactions() {
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <input
-            type="date"
-            value={from}
-            onChange={(e) => {
-              setFrom(e.target.value);
-              setPreset('');
-            }}
-            className="rounded-lg border border-porcelain-300 px-2.5 py-1.5 text-sm outline-none focus:border-copper-500"
-          />
-          <span className="text-sm text-muted">a</span>
-          <input
-            type="date"
-            value={to}
-            onChange={(e) => {
-              setTo(e.target.value);
-              setPreset('');
-            }}
-            className="rounded-lg border border-porcelain-300 px-2.5 py-1.5 text-sm outline-none focus:border-copper-500"
-          />
-        </div>
+        <RangoFechas
+          desde={from}
+          hasta={to}
+          onDesde={(v) => {
+            setFrom(v);
+            setPreset('');
+          }}
+          onHasta={(v) => {
+            setTo(v);
+            setPreset('');
+          }}
+        />
 
         <div className="flex flex-wrap items-center gap-2">
           {TIPOS.map((t) => (

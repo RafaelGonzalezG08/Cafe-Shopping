@@ -3,7 +3,7 @@ import { Gem } from 'lucide-react';
 import { reportsApi } from '../../api/reports.api';
 import { usePersistedState } from '../../lib/usePersistedState';
 import { formatMoney } from '../../lib/format';
-import { Card, PageHeader, Badge, EmptyState, Skeleton } from '../../components/ui';
+import { Card, PageHeader, Badge, EmptyState, Skeleton, RangoFechas } from '../../components/ui';
 import { usePaginacion } from '../../lib/usePaginacion';
 import { Paginador } from '../../components/Paginador';
 import type { CostsReport } from '../../types';
@@ -30,21 +30,7 @@ export default function Costs() {
         subtitle="Costo, utilidad y margen por pieza vendida - visible solo para administradores"
       />
 
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <input
-          type="date"
-          value={from}
-          onChange={(e) => setFrom(e.target.value)}
-          className="rounded-lg border border-porcelain-300 px-2.5 py-1.5 text-sm outline-none focus:border-copper-500"
-        />
-        <span className="text-sm text-muted">a</span>
-        <input
-          type="date"
-          value={to}
-          onChange={(e) => setTo(e.target.value)}
-          className="rounded-lg border border-porcelain-300 px-2.5 py-1.5 text-sm outline-none focus:border-copper-500"
-        />
-      </div>
+      <RangoFechas desde={from} hasta={to} onDesde={setFrom} onHasta={setTo} className="mb-5" />
       <p className="mb-5 -mt-3 text-xs text-muted">
         {from || to ? 'Usando el rango de fechas de arriba.' : 'Mostrando los ultimos 30 dias.'}
       </p>

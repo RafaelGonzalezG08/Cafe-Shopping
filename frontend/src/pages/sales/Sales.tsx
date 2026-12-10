@@ -10,7 +10,7 @@ import {
   esEnvioDirecto,
 } from '../../lib/whatsappDirecto';
 import { formatMoney, formatDate, formatTime, METODO_PAGO_LABEL } from '../../lib/format';
-import { Card, PageHeader, Badge, EmptyState, Skeleton } from '../../components/ui';
+import { Card, PageHeader, Badge, EmptyState, Skeleton, RangoFechas } from '../../components/ui';
 import { SaleDetailModal } from '../../components/SaleDetailModal';
 import { usePaginacion } from '../../lib/usePaginacion';
 import { asegurarImagenFactura } from '../../lib/facturaImagen';
@@ -69,16 +69,7 @@ export default function Sales() {
     <div>
       <PageHeader title="Ventas" subtitle="Historial de ventas y estado de facturacion" />
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2">
-          <label className="text-xs font-medium text-muted">Desde</label>
-          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="rounded-lg border border-porcelain-300 px-2.5 py-1.5 text-sm outline-none focus:border-copper-500" />
-        </div>
-        <div className="flex items-center gap-2">
-          <label className="text-xs font-medium text-muted">Hasta</label>
-          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="rounded-lg border border-porcelain-300 px-2.5 py-1.5 text-sm outline-none focus:border-copper-500" />
-        </div>
-      </div>
+      <RangoFechas desde={from} hasta={to} onDesde={setFrom} onHasta={setTo} className="mb-4" />
 
       {isLoading ? (
         <Skeleton />
@@ -96,7 +87,7 @@ export default function Sales() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-ink">
+                    <p className="line-clamp-2 text-sm font-medium text-ink [overflow-wrap:anywhere]">
                       {sale.client?.nombre ?? 'Consumidor final'}
                     </p>
                     <p className="text-xs text-muted">
@@ -109,7 +100,7 @@ export default function Sales() {
                 </div>
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <Badge tone={sale.metodoPago === 'CREDITO' ? 'brick' : 'sage'}>
+                    <Badge tone={sale.metodoPago === 'CREDITO' ? 'copper' : 'sage'}>
                       {METODO_PAGO_LABEL[sale.metodoPago]}
                     </Badge>
                     {sale.invoice && (
@@ -126,26 +117,26 @@ export default function Sales() {
                         )}
                         target="_blank"
                         rel="noreferrer"
-                        className="rounded-lg p-1.5 text-muted hover:bg-porcelain-200"
+                        className="btn-icono text-muted hover:bg-porcelain-200"
                         title="Descargar PNG"
                       >
-                        <Download size={15} />
+                        <Download size={17} />
                       </a>
                     )}
                     {sale.client?.telefono && (
                       <button
                         onClick={() => enviarPorWhatsapp(sale.id)}
                         disabled={sendWhatsapp.isPending || sale.invoice?.whatsappEstado === 'EN_COLA'}
-                        className={`rounded-lg p-1.5 hover:bg-sage-100 ${
+                        className={`btn-icono hover:bg-sage-100 ${
                           sale.invoice?.whatsappEstado === 'ERROR' ? 'text-brick-600' : 'text-sage-600'
                         }`}
                         title="Enviar por WhatsApp"
                       >
                         {(sendWhatsapp.isPending && sendWhatsapp.variables?.saleId === sale.id) ||
                         sale.invoice?.whatsappEstado === 'EN_COLA' ? (
-                          <Loader2 size={15} className="animate-spin" />
+                          <Loader2 size={17} className="animate-spin" />
                         ) : (
-                          <MessageCircle size={15} />
+                          <MessageCircle size={17} />
                         )}
                       </button>
                     )}
@@ -181,7 +172,7 @@ export default function Sales() {
                   </td>
                   <td className="px-4 py-2.5 text-ink">{sale.client?.nombre ?? 'Consumidor final'}</td>
                   <td className="px-4 py-2.5">
-                    <Badge tone={sale.metodoPago === 'CREDITO' ? 'brick' : 'sage'}>
+                    <Badge tone={sale.metodoPago === 'CREDITO' ? 'copper' : 'sage'}>
                       {METODO_PAGO_LABEL[sale.metodoPago]}
                     </Badge>
                   </td>
@@ -197,10 +188,10 @@ export default function Sales() {
                     <div className="flex justify-end gap-1.5">
                       <button
                         onClick={() => setSelectedSaleId(sale.id)}
-                        className="rounded-lg p-1.5 text-muted hover:bg-porcelain-200"
+                        className="btn-icono text-muted hover:bg-porcelain-200"
                         title="Ver detalle"
                       >
-                        <Eye size={15} />
+                        <Eye size={17} />
                       </button>
                       {sale.invoice?.pngUrl && (
                         <a
@@ -211,17 +202,17 @@ export default function Sales() {
                           )}
                           target="_blank"
                           rel="noreferrer"
-                          className="rounded-lg p-1.5 text-muted hover:bg-porcelain-200"
+                          className="btn-icono text-muted hover:bg-porcelain-200"
                           title="Descargar PNG"
                         >
-                          <Download size={15} />
+                          <Download size={17} />
                         </a>
                       )}
                       {sale.client?.telefono && (
                         <button
                           onClick={() => enviarPorWhatsapp(sale.id)}
                           disabled={sendWhatsapp.isPending || sale.invoice?.whatsappEstado === 'EN_COLA'}
-                          className={`rounded-lg p-1.5 hover:bg-sage-100 ${
+                          className={`btn-icono hover:bg-sage-100 ${
                             sale.invoice?.whatsappEstado === 'ERROR' ? 'text-brick-600' : 'text-sage-600'
                           }`}
                           title={
@@ -236,9 +227,9 @@ export default function Sales() {
                         >
                           {(sendWhatsapp.isPending && sendWhatsapp.variables?.saleId === sale.id) ||
                           sale.invoice?.whatsappEstado === 'EN_COLA' ? (
-                            <Loader2 size={15} className="animate-spin" />
+                            <Loader2 size={17} className="animate-spin" />
                           ) : (
-                            <MessageCircle size={15} />
+                            <MessageCircle size={17} />
                           )}
                         </button>
                       )}

@@ -5,7 +5,7 @@ import { reportsApi, type SalesPeriod, type ExpensesReport, type Cashflow } from
 import { usePersistedState } from '../../lib/usePersistedState';
 import { useTheme } from '../../lib/useTheme';
 import { formatMoney, formatDate, ESTADO_DEUDA_LABEL } from '../../lib/format';
-import { Button, Card, PageHeader, Badge, EmptyState } from '../../components/ui';
+import { Button, Card, PageHeader, Badge, EmptyState, RangoFechas } from '../../components/ui';
 import type { ClientDebt } from '../../types';
 
 /** yyyy-mm-dd en hora LOCAL (no toISOString: eso pasa a UTC y en RD -4 puede
@@ -114,33 +114,27 @@ export default function Reports() {
         }
       />
 
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <input
-          type="date"
-          value={from}
-          onChange={(e) => {
-            setFrom(e.target.value);
+      <div className="mb-5 flex flex-wrap items-end gap-3">
+        <RangoFechas
+          className="w-full md:w-auto"
+          desde={from}
+          hasta={to}
+          onDesde={(v) => {
+            setFrom(v);
             setPreset('custom');
           }}
-          className="rounded-lg border border-porcelain-300 px-2.5 py-1.5 text-sm outline-none focus:border-copper-500"
-        />
-        <span className="text-sm text-muted">a</span>
-        <input
-          type="date"
-          value={to}
-          onChange={(e) => {
-            setTo(e.target.value);
+          onHasta={(v) => {
+            setTo(v);
             setPreset('custom');
           }}
-          className="rounded-lg border border-porcelain-300 px-2.5 py-1.5 text-sm outline-none focus:border-copper-500"
         />
-        <div className="ml-2 flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-1">
           {(['day', 'week', 'month', 'year'] as const).map((g) => (
             <button
               key={g}
               onClick={() => elegirPeriodo(g)}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                preset === g ? 'bg-copper-500 text-white' : 'bg-porcelain-200 text-muted'
+                preset === g ? 'bg-copper-600 text-sobre-acento' : 'bg-porcelain-200 text-muted'
               }`}
             >
               {{ day: 'Dia', week: 'Semana', month: 'Mensual', year: 'Anual' }[g]}
@@ -149,7 +143,7 @@ export default function Reports() {
           <button
             onClick={elegirTodo}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-              preset === 'all' ? 'bg-copper-500 text-white' : 'bg-porcelain-200 text-muted'
+              preset === 'all' ? 'bg-copper-600 text-sobre-acento' : 'bg-porcelain-200 text-muted'
             }`}
             title="Todo el historial, de principio a fin"
           >

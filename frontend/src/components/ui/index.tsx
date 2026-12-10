@@ -26,6 +26,39 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   );
 }
 
+/**
+ * Filtro "Desde / Hasta". En el celular van los dos en una fila (mitad y
+ * mitad); antes cada uno ocupaba su propia linea y empujaba la lista hacia
+ * abajo. En PC quedan compactos a la izquierda.
+ */
+export function RangoFechas({
+  desde,
+  hasta,
+  onDesde,
+  onHasta,
+  className = '',
+}: {
+  desde: string;
+  hasta: string;
+  onDesde: (v: string) => void;
+  onHasta: (v: string) => void;
+  className?: string;
+}) {
+  const campo = 'h-10 w-full min-w-0 rounded-lg px-2.5 text-sm md:h-9 md:w-40';
+  return (
+    <div className={`grid grid-cols-2 gap-2 md:flex md:items-end md:gap-3 ${className}`}>
+      <label className="min-w-0">
+        <span className="mb-1 block text-[13px] font-medium text-muted">Desde</span>
+        <input type="date" value={desde} max={hasta || undefined} onChange={(e) => onDesde(e.target.value)} className={campo} />
+      </label>
+      <label className="min-w-0">
+        <span className="mb-1 block text-[13px] font-medium text-muted">Hasta</span>
+        <input type="date" value={hasta} min={desde || undefined} onChange={(e) => onHasta(e.target.value)} className={campo} />
+      </label>
+    </div>
+  );
+}
+
 const BADGE_STYLES: Record<string, string> = {
   neutral: 'bg-porcelain-200 text-ink',
   copper: 'bg-copper-100 text-copper-700',

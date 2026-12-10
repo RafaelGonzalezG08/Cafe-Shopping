@@ -251,6 +251,27 @@ textarea {
   .neu-btn:active {
     @apply shadow-neu-pressed;
   }
+  /* Boton de solo icono (ver, descargar, WhatsApp): 36px en PC y 40px en el
+     celular. Con "p-1.5" quedaban de 27px, dificiles de tocar con el dedo. */
+  .btn-icono {
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors md:h-9 md:w-9;
+  }
+  .btn-icono:focus-visible {
+    @apply outline-none ring-2 ring-copper-600/40;
+  }
+  /* Fila de filtros (Pendientes, Vencidas...): en el celular es UNA fila que
+     se desliza de lado, pegada a los bordes de la pantalla, en vez de partirse
+     en dos o tres renglones. En PC vuelve a ser una fila normal que envuelve. */
+  .fila-filtros {
+    @apply -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0;
+    scrollbar-width: none;
+  }
+  .fila-filtros::-webkit-scrollbar {
+    display: none;
+  }
+  .fila-filtros > * {
+    @apply shrink-0 whitespace-nowrap;
+  }
 }
 
 /* Motivo de recibo: borde perforado usado en previews de factura dentro del POS */

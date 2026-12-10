@@ -53,14 +53,14 @@ export default function Cobros() {
         }
       />
 
-      <div className="mb-4 flex flex-wrap gap-1.5">
+      <div className="fila-filtros mb-4">
         {FILTERS.map((f) => (
           <button
             key={f.value}
             onClick={() => setStatus(f.value)}
             className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
               status === f.value
-                ? 'bg-copper-500 text-white'
+                ? 'bg-copper-600 text-sobre-acento'
                 : 'bg-porcelain-200 text-muted hover:bg-porcelain-300'
             }`}
           >
@@ -89,7 +89,7 @@ export default function Cobros() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-ink">{debt.client?.nombre ?? 'Cliente'}</p>
+                      <p className="line-clamp-2 text-sm font-medium text-ink [overflow-wrap:anywhere]">{debt.client?.nombre ?? 'Cliente'}</p>
                       {debt.client?.telefono && <p className="text-xs text-muted">{debt.client.telefono}</p>}
                     </div>
                     <span className="shrink-0 font-display font-semibold tabular-nums text-ink">

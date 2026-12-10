@@ -95,6 +95,9 @@ export default function Clients() {
         subtitle="Historial de compras y deudas por cliente"
         action={
           <div className="flex flex-wrap gap-2">
+            <Button onClick={() => setShowForm(true)}>
+              <Plus size={16} /> Nuevo cliente
+            </Button>
             <Button variant="secondary" onClick={exportarCsv}>
               <Download size={16} /> Exportar Excel
             </Button>
@@ -109,9 +112,6 @@ export default function Clients() {
                 {modoSeleccion ? 'Cancelar seleccion' : 'Seleccionar varios'}
               </Button>
             )}
-            <Button onClick={() => setShowForm(true)}>
-              <Plus size={16} /> Nuevo cliente
-            </Button>
           </div>
         }
       />

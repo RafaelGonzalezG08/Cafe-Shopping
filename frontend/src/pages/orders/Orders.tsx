@@ -64,7 +64,7 @@ export default function Orders() {
         subtitle="Piezas comprometidas que todavia no estan en manos del cliente"
       />
 
-      <div className="mb-5 flex flex-wrap gap-1.5">
+      <div className="fila-filtros mb-5">
         {PESTANAS.map((p) => (
           <button
             key={p.valor}
@@ -124,13 +124,13 @@ function PedidosTienda() {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap gap-1.5">
+      <div className="fila-filtros mb-5">
         {FILTROS.map((f) => (
           <button
             key={f.valor}
             onClick={() => setFiltro(f.valor)}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-              filtro === f.valor ? 'bg-copper-500 text-white' : 'bg-porcelain-200 text-muted hover:bg-porcelain-300'
+              filtro === f.valor ? 'bg-copper-600 text-sobre-acento' : 'bg-porcelain-200 text-muted hover:bg-porcelain-300'
             }`}
           >
             {f.texto}
@@ -413,13 +413,13 @@ function PedidosWeb() {
         </div>
       </Card>
 
-      <div className="mb-5 flex flex-wrap gap-1.5">
+      <div className="fila-filtros mb-5">
         {FILTROS_WEB.map((f) => (
           <button
             key={f.valor}
             onClick={() => setFiltro(f.valor)}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-              filtro === f.valor ? 'bg-copper-500 text-white' : 'bg-porcelain-200 text-muted hover:bg-porcelain-300'
+              filtro === f.valor ? 'bg-copper-600 text-sobre-acento' : 'bg-porcelain-200 text-muted hover:bg-porcelain-300'
             }`}
           >
             {f.texto}
