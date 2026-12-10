@@ -15,8 +15,9 @@
       "migrations_dir": "migrations"
     }
   ],
-  // 1:00 AM en RD (UTC-4): marcar deudas vencidas.
-  "triggers": { "crons": ["0 5 * * *"] },
+  // "0 5 * * *": 1:00 AM en RD (UTC-4), marcar deudas vencidas.
+  // "*/3 * * * *": traer pedidos y ventas del catalogo desde el relevo.
+  "triggers": { "crons": ["0 5 * * *", "*/3 * * * *"] },
   "r2_buckets": [
     // Lo que era la carpeta uploads/: fotos de productos, logo y facturas.
     { "binding": "ARCHIVOS", "bucket_name": "cafe-shopping-archivos" }

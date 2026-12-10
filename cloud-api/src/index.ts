@@ -15,6 +15,8 @@ import { rutasGastos } from './gastos/rutas';
 import { rutasPedidos } from './pedidos/rutas';
 import { rutasAjustes } from './ajustes/rutas';
 import { rutasReportes } from './reportes/rutas';
+import { rutasPedidosWeb } from './pedidos-web/rutas';
+import { revisarRelevo } from './pedidos-web/relevo';
 
 // API de Cafe Shopping en Cloudflare Workers. Mismas rutas que el backend
 // de escritorio (/api/... y /uploads/...), asi el frontend solo cambia la
@@ -33,6 +35,7 @@ api.route('/expenses', rutasGastos);
 api.route('/orders', rutasPedidos);
 api.route('/settings', rutasAjustes);
 api.route('/reports', rutasReportes);
+api.route('/web-orders', rutasPedidosWeb);
 
 const app = new Hono<AppEnv>();
 app.use('*', cors({ origin: '*', allowHeaders: ['Authorization', 'Content-Type'], maxAge: 86400 }));
@@ -65,13 +68,21 @@ app.get('/uploads/*', async (c) => {
   return new Response(objeto.body, { headers });
 });
 
+/** Debe coincidir con wrangler.jsonc -> triggers.crons. */
+export const CRON_DIARIO = '0 5 * * *';
+
 /**
  * Tareas programadas (Cron Triggers, ver wrangler.jsonc). Reemplazan los
  * @Cron del backend de escritorio, que solo corrian con la PC encendida.
  */
-async function programado(_evento: ScheduledController, env: AppEnv['Bindings'], _ctx: ExecutionContext) {
-  const vencidas = await marcarVencidas(env.DB);
-  if (vencidas > 0) console.log(`${vencidas} deuda(s) marcadas como VENCIDA.`);
+async function programado(evento: ScheduledController, env: AppEnv['Bindings'], _ctx: ExecutionContext) {
+  if (evento.cron === CRON_DIARIO) {
+    const vencidas = await marcarVencidas(env.DB);
+    if (vencidas > 0) console.log(`${vencidas} deuda(s) marcadas como VENCIDA.`);
+    return;
+  }
+  const r = await revisarRelevo(env);
+  if (r.pedidos || r.ventas) console.log(`Relevo: ${r.pedidos} pedido(s) y ${r.ventas} venta(s) web creados.`);
 }
 
 export default { fetch: app.fetch, scheduled: programado } satisfies ExportedHandler<AppEnv['Bindings']>;
