@@ -17,6 +17,8 @@ import { rutasAjustes } from './ajustes/rutas';
 import { rutasReportes } from './reportes/rutas';
 import { rutasPedidosWeb } from './pedidos-web/rutas';
 import { revisarRelevo } from './pedidos-web/relevo';
+import { fotosCatalogo, rutasCatalogo } from './catalogo/rutas';
+import { regenerarSiCambio } from './catalogo/servicio';
 
 // API de Cafe Shopping en Cloudflare Workers. Mismas rutas que el backend
 // de escritorio (/api/... y /uploads/...), asi el frontend solo cambia la
@@ -36,12 +38,14 @@ api.route('/orders', rutasPedidos);
 api.route('/settings', rutasAjustes);
 api.route('/reports', rutasReportes);
 api.route('/web-orders', rutasPedidosWeb);
+api.route('/catalogo', rutasCatalogo);
 
 const app = new Hono<AppEnv>();
 app.use('*', cors({ origin: '*', allowHeaders: ['Authorization', 'Content-Type'], maxAge: 86400 }));
 app.onError(manejarError);
 app.notFound(rutaNoEncontrada);
 app.route('/api', api);
+app.route('/catalogo/fotos', fotosCatalogo);
 
 /**
  * Fotos, logo y facturas desde R2. Mismo candado que el backend de
@@ -83,6 +87,9 @@ async function programado(evento: ScheduledController, env: AppEnv['Bindings'], 
   }
   const r = await revisarRelevo(env);
   if (r.pedidos || r.ventas) console.log(`Relevo: ${r.pedidos} pedido(s) y ${r.ventas} venta(s) web creados.`);
+  // El catalogo se republica solo cuando algo cambio (precio, foto, stock...).
+  const cat = await regenerarSiCambio(env).catch((e) => ({ ok: false, error: String(e) }));
+  if (cat && !cat.ok) console.warn(`No se pudo actualizar el catalogo: ${cat.error}`);
 }
 
 export default { fetch: app.fetch, scheduled: programado } satisfies ExportedHandler<AppEnv['Bindings']>;

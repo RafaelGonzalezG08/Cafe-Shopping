@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import { sign } from 'hono/jwt';
 import bcrypt from 'bcryptjs';
+import { guardarEstado } from '../comun/estado';
+import { CLAVE_ORIGEN_API } from '../catalogo/servicio';
 import type { AppEnv, Env } from '../tipos';
 import { EMAIL_USUARIO_VENTAS_WEB, Rol, ROLES } from '../enums';
 import { conflicto, noAutorizado, noEncontrado, prohibido } from '../errores';
@@ -118,6 +120,8 @@ rutasAuth.post('/setup', async (c) => {
     .bind(user.id, user.nombre, user.email, await bcrypt.hash(dto.password, SALT_ROUNDS), user.role, t)
     .run();
   await auditar(c.env.DB, 'User', user.id, 'CREATE', user.id, { ...user, origen: 'configuracion-inicial' });
+  // Direccion publica de la API: el cron la usa para armar las fotos del catalogo.
+  await guardarEstado(c.env.DB, CLAVE_ORIGEN_API, new URL(c.req.url).origin);
   return c.json(await abrirSesion(c.env, user, cliente(c.req.raw)), 201);
 });
 
@@ -151,6 +155,8 @@ rutasAuth.post('/login', async (c) => {
     }
     await cerrar(c.env.DB, otra.id, MotivoCierre.OTRO_DISPOSITIVO);
   }
+  // Direccion publica de la API: el cron la usa para armar las fotos del catalogo.
+  await guardarEstado(c.env.DB, CLAVE_ORIGEN_API, new URL(c.req.url).origin);
   return c.json(await abrirSesion(c.env, user, cliente(c.req.raw)), 201);
 });
 
