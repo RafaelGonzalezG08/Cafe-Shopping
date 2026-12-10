@@ -10,8 +10,8 @@
     {
       "binding": "DB",
       "database_name": "cafe-shopping",
-      // Se completa al crear la base real (npx wrangler d1 create cafe-shopping).
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Base real creada el 2026-12-09 (npx wrangler d1 create cafe-shopping).
+      "database_id": "9e96e991-2a47-4e2c-b462-92d5546947a1",
       "migrations_dir": "migrations"
     }
   ],
