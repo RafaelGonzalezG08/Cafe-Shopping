@@ -204,3 +204,13 @@ describe('categorias', () => {
     expect((await pedir(`/products/${p.id}`, { token: admin })).body.categoriaId).toBeNull();
   });
 });
+
+describe('reactivar con JSON', () => {
+  it('PUT con {activo: true} en JSON reactiva la pieza (boton Reactivar)', async () => {
+    const p = (await pedir('/products', { metodo: 'POST', token: admin, form: formProducto({ nombre: 'Reactivable', precioUnitario: '5', stock: '1' }) })).body;
+    await pedir(`/products/${p.id}`, { metodo: 'DELETE', token: admin });
+    const r = await pedir(`/products/${p.id}`, { metodo: 'PUT', token: admin, cuerpo: { activo: true } });
+    expect(r.status).toBe(200);
+    expect(r.body.activo).toBe(true);
+  });
+});

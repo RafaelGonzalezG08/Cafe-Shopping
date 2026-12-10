@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { esNube } from '../lib/servidor';
 import {
   LayoutDashboard,
   ShoppingCart,
@@ -80,7 +81,7 @@ export function Layout() {
       {!conectado && (
         <div className="flex shrink-0 items-center justify-center gap-2 bg-brick-500 px-3 py-1.5 text-xs font-medium text-white">
           <WifiOff size={14} />
-          Sin conexión con la PC — reintentando…
+          Sin conexión con {esNube() ? 'la nube (revisa el internet)' : 'la PC'} — reintentando…
         </div>
       )}
 

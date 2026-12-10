@@ -83,7 +83,10 @@ rutasProductos.post('/', soloAdmin, async (c) => {
 
 rutasProductos.put('/:id', soloAdmin, async (c) => {
   const id = c.req.param('id');
-  const form = await c.req.parseBody();
+  // "Reactivar" en Productos manda JSON ({activo: true}); el formulario de edicion, multipart.
+  const form = (c.req.header('content-type') ?? '').includes('application/json')
+    ? (((await c.req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>)
+    : await c.req.parseBody();
   const actualizado = await productos.actualizar(c.env.DB, id, productos.leerDatosProducto(form, { parcial: true }), c.get('usuario').userId);
   return c.json((await guardarFotoSiVino(c, id, form.file)) ?? actualizado);
 });

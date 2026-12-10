@@ -42,7 +42,8 @@ export function CatalogoWeb({
   guardando: boolean;
 }) {
   const [resultado, setResultado] = useState<{
-    carpeta: string;
+    /** Solo con el backend de la PC; la nube no genera carpeta (ver cloud-api/src/catalogo). */
+    carpeta?: string;
     productos: number;
     excluidasSinFoto: number;
     excluidasSinPrecio: number;
@@ -269,13 +270,27 @@ export function CatalogoWeb({
 
             {resultado.cloudflare === 'error' && (
               <p className="mt-2">
-                No se pudo publicar en Cloudflare Pages: {resultado.cloudflareError}. El catalogo
-                quedo en la carpeta <code className="break-all">{resultado.carpeta}</code> — puedes
-                subirlo a mano en <strong>app.netlify.com/drop</strong> mientras tanto.
+                No se pudo publicar en Cloudflare Pages: {resultado.cloudflareError}.
+                {resultado.carpeta ? (
+                  <>
+                    {' '}El catalogo quedo en la carpeta{' '}
+                    <code className="break-all">{resultado.carpeta}</code> — puedes subirlo a mano en{' '}
+                    <strong>app.netlify.com/drop</strong> mientras tanto.
+                  </>
+                ) : (
+                  ' Se vuelve a intentar solo en unos minutos.'
+                )}
               </p>
             )}
 
-            {(!resultado.cloudflare || resultado.cloudflare === 'sin-configurar') && (
+            {(!resultado.cloudflare || resultado.cloudflare === 'sin-configurar') && !resultado.carpeta && (
+              <p className="mt-2">
+                Para ponerlo en linea, llena arriba el token, el Account ID y el proyecto de
+                Cloudflare Pages: desde la nube el catalogo se publica solo ahi.
+              </p>
+            )}
+
+            {(!resultado.cloudflare || resultado.cloudflare === 'sin-configurar') && resultado.carpeta && (
               <>
                 <p className="mt-1 break-all">
                   Carpeta: <code>{resultado.carpeta}</code>

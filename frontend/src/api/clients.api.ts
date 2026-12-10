@@ -1,5 +1,6 @@
 import { api } from '../lib/api';
 import type { Client } from '../types';
+import { generarXlsx } from '../lib/excel';
 
 export const clientsApi = {
   search: (search?: string) => api.get<Client[]>('/clients', { params: { search: search || undefined } }).then((r) => r.data),
@@ -13,5 +14,19 @@ export const clientsApi = {
         { ids },
       )
       .then((r) => r.data),
-  exportXlsx: () => api.get('/clients/export', { responseType: 'blob' }).then((r) => r.data as Blob),
+  /** Excel de clientes, armado en el dispositivo (ver lib/excel.ts). Mismas columnas que antes. */
+  exportXlsx: async () => {
+    const clientes = await api.get<Client[]>('/clients').then((r) => r.data);
+    return generarXlsx(
+      'Clientes',
+      clientes.map((c) => ({
+        Nombre: c.nombre,
+        Telefono: c.telefono,
+        Email: c.email ?? '',
+        Direccion: c.direccion ?? '',
+        Notas: c.notas ?? '',
+        'Cliente desde': c.createdAt.slice(0, 10),
+      })),
+    );
+  },
 };

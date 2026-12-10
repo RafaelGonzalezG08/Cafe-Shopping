@@ -38,6 +38,7 @@ import { AgregarDatos } from './components/AgregarDatos';
 import { CambiarClave } from './components/CambiarClave';
 import { NewUserForm } from './components/NewUserForm';
 import { UsuariosConectados } from './components/UsuariosConectados';
+import { esNube, URL_NUBE } from '../../lib/servidor';
 
 /**
  * Seccion plegable de Configuracion. Todas arrancan cerradas menos la que se
@@ -166,6 +167,7 @@ export default function Settings() {
     queryKey: ['settings', 'backups'],
     queryFn: () => settingsApi.getBackupsStatus(),
     refetchInterval: 15000,
+    enabled: !esNube(),
   });
 
   const runBackup = useMutation({
@@ -294,6 +296,17 @@ export default function Settings() {
               <Save size={16} /> Guardar cambios
             </Button>
 
+            {esNube() && (
+              <div className="border-t border-porcelain-200 pt-3">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
+                  Accede desde el celular
+                </p>
+                <p className="break-all text-xs leading-relaxed text-muted">
+                  Desde cualquier celular o computadora con internet (aunque esta PC este apagada),
+                  abre <strong>{URL_NUBE}</strong> en el navegador.
+                </p>
+              </div>
+            )}
             {redLocal?.url && (
               <div className="border-t border-porcelain-200 pt-3">
                 <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
@@ -381,6 +394,10 @@ export default function Settings() {
           />
         </Seccion>
 
+        {/* Respaldos y traer datos de otra PC solo tienen sentido con la base en esta PC.
+            En la nube: D1 guarda 7 dias de historia (Time Travel) y todos usan la misma base. */}
+        {!esNube() && (
+          <>
         <Seccion
           titulo="Respaldos automaticos"
           icono={DatabaseBackup}
@@ -481,6 +498,8 @@ export default function Settings() {
         >
           <AgregarDatos />
         </Seccion>
+          </>
+        )}
 
         <Seccion titulo="Cambiar mi clave" icono={KeyRound} resumen="Contraseña de tu propio usuario">
           <CambiarClave />

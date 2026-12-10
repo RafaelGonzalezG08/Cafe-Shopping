@@ -6,6 +6,15 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  // La app (build de frontend/) la sirve el mismo Worker: asi el celular la abre
+  // con la PC apagada y la API queda en el mismo origen. Servir estos archivos
+  // es gratis y no gasta la CPU del Worker. Lo que no es API cae en index.html
+  // (la app usa rutas del navegador: /ventas, /productos...).
+  "assets": {
+    "directory": "../frontend/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/uploads/*", "/catalogo/fotos/*"]
+  },
   "d1_databases": [
     {
       "binding": "DB",

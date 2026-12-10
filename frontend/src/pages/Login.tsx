@@ -11,6 +11,7 @@ import {
 } from '../lib/sesion';
 import { Button } from '../components/ui';
 import { haceCuanto } from '../lib/format';
+import { abiertaDesdeLaNube, elegirServidor, esNube, servidorActual, type Servidor } from '../lib/servidor';
 
 function Encabezado({ subtitulo }: { subtitulo: string }) {
   return (
@@ -25,6 +26,43 @@ function Encabezado({ subtitulo }: { subtitulo: string }) {
 }
 
 const ETIQUETA = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-muted';
+
+/**
+ * Esta PC o la nube. Mientras se prueba la nube, el negocio sigue en la PC:
+ * por eso el valor por defecto es la PC y el cambio es a mano. No aparece si
+ * la app se abrio desde la direccion de la nube (ahi no hay PC que elegir).
+ *
+ * Al cambiar se recarga la pagina: asi no queda nada en memoria (cache de
+ * consultas, primer arranque) del otro servidor.
+ */
+function SelectorServidor() {
+  if (abiertaDesdeLaNube) return null;
+  const actual = servidorActual();
+  const opcion = (s: Servidor, texto: string) => (
+    <button
+      type="button"
+      onClick={() => {
+        if (s === actual) return;
+        elegirServidor(s);
+        window.location.reload();
+      }}
+      className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+        s === actual ? 'bg-copper-500 text-white shadow-neu-sm' : 'text-muted hover:text-ink'
+      }`}
+    >
+      {texto}
+    </button>
+  );
+  return (
+    <div className="mt-4">
+      <p className="mb-1.5 text-center text-xs text-muted">Conectarse a</p>
+      <div className="flex gap-1 rounded-xl bg-porcelain-200 p-1">
+        {opcion('pc', 'Esta PC')}
+        {opcion('nube', 'La nube')}
+      </div>
+    </div>
+  );
+}
 
 export default function Login() {
   // null = todavia consultando al servidor si es el primer arranque.
@@ -189,6 +227,7 @@ function IniciarSesion() {
             </Button>
           )}
         </form>
+        <SelectorServidor />
       </div>
     </div>
   );
@@ -207,6 +246,9 @@ function CrearAdministrador() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [repetir, setRepetir] = useState('');
+  // En la nube no hay "solo desde esta PC": crear el primer administrador pide
+  // el codigo de configuracion que se puso al publicar la API.
+  const [codigo, setCodigo] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -223,7 +265,12 @@ function CrearAdministrador() {
     }
     setLoading(true);
     try {
-      const data = await authApi.configurar({ nombre: nombre.trim(), email: email.trim(), password });
+      const data = await authApi.configurar({
+        nombre: nombre.trim(),
+        email: email.trim(),
+        password,
+        ...(esNube() ? { codigo: codigo.trim() } : {}),
+      });
       guardarUltimoCorreo(email);
       login(data.accessToken, data.user);
       navigate('/');
@@ -284,6 +331,19 @@ function CrearAdministrador() {
             placeholder="••••••••"
           />
 
+          {esNube() && (
+            <>
+              <label className={ETIQUETA}>Codigo de configuracion</label>
+              <input
+                required
+                value={codigo}
+                onChange={(e) => setCodigo(e.target.value)}
+                className="mb-2 w-full rounded-lg px-3 py-2.5 text-sm uppercase outline-none"
+                autoComplete="off"
+              />
+            </>
+          )}
+
           {error && <p className="mb-3 text-sm text-brick-500">{error}</p>}
 
           <Button type="submit" disabled={loading} className="mt-3 w-full">
@@ -295,6 +355,7 @@ function CrearAdministrador() {
             Guarda bien estos datos: son los que usaras cada vez que abras la aplicacion.
           </p>
         </form>
+        <SelectorServidor />
       </div>
     </div>
   );

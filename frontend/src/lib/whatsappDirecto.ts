@@ -1,3 +1,4 @@
+import toast from 'react-hot-toast';
 import { apiUrl, urlConToken } from './api';
 
 /**
@@ -95,5 +96,28 @@ export async function enviarWhatsappDesdeCelular(
     }
   }
 
+  // Sin hoja de compartir (la app de escritorio con la nube, o un navegador
+  // de PC): wa.me solo lleva texto, asi que la imagen de la factura se copia
+  // al portapapeles para pegarla en el chat con Ctrl+V. Si el portapapeles no
+  // deja (permiso, navegador viejo), se manda igual el texto.
+  const copiada = await copiarImagenAlPortapapeles(resultado.imagenUrl);
   pestanaRespaldo.location.href = linkSoloTexto;
+  if (copiada) {
+    toast.success('La imagen de la factura quedo copiada: pegala en el chat de WhatsApp con Ctrl+V.', {
+      duration: 8000,
+    });
+  }
+}
+
+async function copiarImagenAlPortapapeles(imagenUrl: string): Promise<boolean> {
+  try {
+    if (typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) return false;
+    const url = urlConToken(imagenUrl.startsWith('http') ? imagenUrl : apiUrl(imagenUrl));
+    const blob = await fetch(url).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))));
+    // El portapapeles solo acepta PNG; las facturas ya lo son.
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob.type === 'image/png' ? blob : new Blob([blob], { type: 'image/png' }) })]);
+    return true;
+  } catch {
+    return false;
+  }
 }

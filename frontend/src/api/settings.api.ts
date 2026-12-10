@@ -1,5 +1,6 @@
 import { api } from '../lib/api';
 import type { BusinessProfile, Role } from '../types';
+import { reducirLogo } from '../lib/reducirImagen';
 
 /** Cuantos registros trae un respaldo (lo calcula el backend al generarlo). */
 export interface BackupContenido {
@@ -89,9 +90,9 @@ export const settingsApi = {
     api
       .put('/settings/business-profile', { ...form, tasaImpuesto: Number(form.tasaImpuesto) })
       .then((r) => r.data),
-  uploadLogo: (file: File) => {
+  uploadLogo: async (file: File) => {
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('file', await reducirLogo(file));
     return api
       .post('/settings/business-profile/logo', formData, { skipErrorToast: true })
       .then((r) => r.data);

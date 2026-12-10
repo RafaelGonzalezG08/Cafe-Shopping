@@ -1,5 +1,7 @@
 import { api } from '../lib/api';
-import type { Category, Material, Product } from '../types';
+import { MATERIAL_LABEL, type Category, type Material, type Product } from '../types';
+import { generarXlsx } from '../lib/excel';
+import { reducirFotoProducto } from '../lib/reducirImagen';
 
 export type ProductFormValues = {
   nombre: string;
@@ -32,7 +34,7 @@ export interface VistaPreviaEliminarDuplicados {
   omitidosPorVentas: { id: string; sku: string; nombre: string }[];
 }
 
-function buildFormData(values: ProductFormValues) {
+async function buildFormData(values: ProductFormValues) {
   const formData = new FormData();
   formData.append('nombre', values.nombre.trim());
   formData.append('precioUnitario', String(Number(values.precioUnitario) || 0));
@@ -40,19 +42,20 @@ function buildFormData(values: ProductFormValues) {
   formData.append('material', values.material);
   formData.append('stock', String(Number(values.stock) || 0));
   formData.append('tallas', JSON.stringify(values.tallas ?? []));
-  if (values.file) formData.append('file', values.file);
+  // La foto se reduce aqui (ver lib/reducirImagen.ts): la nube no puede hacerlo.
+  if (values.file) formData.append('file', await reducirFotoProducto(values.file));
   return formData;
 }
 
 export const productsApi = {
   list: (all = false) => api.get<Product[]>('/products', { params: { all: all || undefined } }).then((r) => r.data),
-  create: (values: ProductFormValues) =>
+  create: async (values: ProductFormValues) =>
     api
-      .post('/products', buildFormData(values), { headers: { 'Content-Type': 'multipart/form-data' } })
+      .post('/products', await buildFormData(values), { headers: { 'Content-Type': 'multipart/form-data' } })
       .then((r) => r.data),
-  update: (id: string, values: ProductFormValues) =>
+  update: async (id: string, values: ProductFormValues) =>
     api
-      .put(`/products/${id}`, buildFormData(values), { headers: { 'Content-Type': 'multipart/form-data' } })
+      .put(`/products/${id}`, await buildFormData(values), { headers: { 'Content-Type': 'multipart/form-data' } })
       .then((r) => r.data),
   delete: (id: string) => api.delete(`/products/${id}`).then((r) => r.data),
   restore: (id: string) => api.put(`/products/${id}`, { activo: true }).then((r) => r.data),
@@ -73,8 +76,31 @@ export const productsApi = {
     api
       .post<{ eliminados: number; omitidosPorVentas: number }>('/products/bulk/eliminar', { ids })
       .then((r) => r.data),
-  exportXlsx: () =>
-    api.get('/products/export', { params: { all: 'true' }, responseType: 'blob' }).then((r) => r.data as Blob),
+  /**
+   * Excel del inventario, armado en el dispositivo (ver lib/excel.ts). El
+   * costo solo sale si la lista lo trae, y la API solo se lo da a ADMIN.
+   */
+  exportXlsx: async () => {
+    const [productos, categorias] = await Promise.all([
+      api.get<Product[]>('/products', { params: { all: true } }).then((r) => r.data),
+      api.get<Category[]>('/categories').then((r) => r.data),
+    ]);
+    const nombreCategoria = new Map(categorias.map((c) => [c.id, c.nombre]));
+    return generarXlsx(
+      'Inventario',
+      productos.map((p) => ({
+        SKU: p.sku,
+        Nombre: p.nombre,
+        Categoria: (p.categoriaId && nombreCategoria.get(p.categoriaId)) || '',
+        Material: MATERIAL_LABEL[p.material] ?? p.material,
+        Precio: Number(p.precioUnitario),
+        ...(p.costoUnitario !== undefined ? { Costo: Number(p.costoUnitario) } : {}),
+        Stock: p.stock,
+        Sizes: (p.tallas ?? []).join(', '),
+        Estado: p.activo ? 'Activo' : 'Dado de baja',
+      })),
+    );
+  },
 };
 
 export const categoriesApi = {

@@ -32,7 +32,7 @@ export const authApi = {
     api.get<{ necesitaConfiguracion: boolean }>('/auth/setup-status').then((r) => r.data.necesitaConfiguracion),
 
   /** Crea el administrador del primer arranque y devuelve la sesion ya iniciada. */
-  configurar: (datos: { nombre: string; email: string; password: string }) =>
+  configurar: (datos: { nombre: string; email: string; password: string; codigo?: string }) =>
     api.post<RespuestaAuth>('/auth/setup', datos, { skipErrorToast: true }).then((r) => r.data),
 
   /** Usuarios conectados ahora mismo (solo ADMIN). */
