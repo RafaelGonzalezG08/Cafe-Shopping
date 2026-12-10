@@ -473,7 +473,14 @@ function bucketKey(date: Date, group: GroupBy): string {
   const target = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   const dayNr = (target.getDay() + 6) % 7;
   target.setDate(target.getDate() - dayNr + 3);
-  const firstThursday = new Date(target.getFullYear(), 0, 4);
-  const week = 1 + Math.round(((target.getTime() - firstThursday.getTime()) / 86400000 - 3) / 7);
+  // La semana 1 es la que contiene el 4 de enero. Hay que corregir por el dia
+  // de la semana en que cae el 4 de enero: sin eso, en años como 2025 todas
+  // las semanas salian con un numero de menos.
+  const cuatroEnero = new Date(target.getFullYear(), 0, 4);
+  const week =
+    1 +
+    Math.round(
+      ((target.getTime() - cuatroEnero.getTime()) / 86400000 - 3 + ((cuatroEnero.getDay() + 6) % 7)) / 7,
+    );
   return `${target.getFullYear()}-W${String(week).padStart(2, '0')}`;
 }
