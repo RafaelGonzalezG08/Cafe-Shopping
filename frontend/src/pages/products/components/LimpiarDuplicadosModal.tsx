@@ -24,13 +24,13 @@ export function LimpiarDuplicadosModal({
   const totalRepetidas = vistaPrevia.grupos.reduce((sum, g) => sum + g.elimina.length, 0);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
-      <Card className="flex max-h-[85vh] w-full max-w-lg flex-col p-5">
+    <div className="capa-modal z-50">
+      <Card className="hoja flex max-h-[85vh] w-full max-w-lg flex-col p-5">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
             <Sparkles size={16} /> Limpiar duplicados
           </h3>
-          <button type="button" onClick={onCancel} className="rounded p-1 text-muted hover:bg-porcelain-100">
+          <button type="button" onClick={onCancel} className="btn-icono text-muted hover:bg-porcelain-200">
             <X size={16} />
           </button>
         </div>

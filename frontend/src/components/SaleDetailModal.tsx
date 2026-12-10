@@ -37,8 +37,8 @@ export function SaleDetailModal({ saleId, onClose }: { saleId: string; onClose: 
 
   if (isLoading || !sale) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-espresso-950/50 p-4">
-        <Card className="w-full max-w-md p-5">
+      <div className="capa-modal z-50">
+        <Card className="hoja w-full max-w-md p-5">
           <Skeleton className="h-64" />
         </Card>
       </div>
@@ -48,13 +48,13 @@ export function SaleDetailModal({ saleId, onClose }: { saleId: string; onClose: 
   const esCredito = sale.metodoPago === 'CREDITO';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-espresso-950/50 p-4">
+    <div className="capa-modal z-50">
       {/* El scroll va en el div de adentro, no en el Card: Chrome no recorta
           la barra de scroll a las esquinas redondeadas cuando overflow y
           border-radius estan en el mismo elemento. */}
-      <Card className="max-h-[85vh] w-full max-w-md overflow-hidden">
+      <Card className="hoja max-h-[85vh] w-full max-w-md overflow-hidden">
         <div className="max-h-[85vh] overflow-y-auto">
-        <div className="flex items-center justify-between border-b border-porcelain-200 p-5">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-porcelain-200 bg-porcelain-100 p-5">
           <div>
             <p className="font-display font-bold text-ink">{sale.invoice?.numero ?? 'Venta'}</p>
             <p className="text-xs text-muted">{formatDateTime(sale.fecha)}</p>
@@ -64,21 +64,21 @@ export function SaleDetailModal({ saleId, onClose }: { saleId: string; onClose: 
               <>
                 <button
                   onClick={() => setEditing(true)}
-                  className="rounded-lg p-1.5 text-muted hover:bg-porcelain-200"
+                  className="btn-icono text-muted hover:bg-porcelain-200"
                   title="Corregir factura (requiere clave de administrador)"
                 >
                   <Pencil size={16} />
                 </button>
                 <button
                   onClick={() => setDeleting(true)}
-                  className="rounded-lg p-1.5 text-brick-500 hover:bg-brick-100"
+                  className="btn-icono text-brick-500 hover:bg-brick-100"
                   title="Eliminar factura (requiere clave de administrador)"
                 >
                   <Trash2 size={16} />
                 </button>
               </>
             )}
-            <button onClick={onClose} className="rounded p-1 text-muted hover:bg-porcelain-200">
+            <button onClick={onClose} className="btn-icono text-muted hover:bg-porcelain-200">
               <X size={18} />
             </button>
           </div>
@@ -171,15 +171,15 @@ function DeleteSaleModal({ sale, onClose, onDone }: { sale: Sale; onClose: () =>
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-espresso-950/50 p-4">
+    <div className="capa-modal z-50">
       {/* El scroll va en el div de adentro, no en el Card: Chrome no recorta
           la barra de scroll a las esquinas redondeadas cuando overflow y
           border-radius estan en el mismo elemento. */}
-      <Card className="max-h-[90vh] w-full max-w-sm overflow-hidden">
+      <Card className="hoja max-h-[90vh] w-full max-w-sm overflow-hidden">
         <div className="max-h-[90vh] overflow-y-auto p-5">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-display font-bold text-ink">Eliminar {sale.invoice?.numero ?? 'factura'}</h2>
-          <button onClick={onClose} className="rounded p-1 text-muted hover:bg-porcelain-200">
+          <button onClick={onClose} className="btn-icono text-muted hover:bg-porcelain-200">
             <X size={18} />
           </button>
         </div>
@@ -326,18 +326,18 @@ function EditSaleModal({ sale, onClose, onDone }: { sale: Sale; onClose: () => v
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-espresso-950/50 p-4">
+    <div className="capa-modal z-50">
       {/* El scroll va en el div de adentro, no en el Card: Chrome no recorta
           la barra de scroll a las esquinas redondeadas cuando overflow y
           border-radius estan en el mismo elemento. */}
-      <Card className="max-h-[85vh] w-full max-w-md overflow-hidden">
+      <Card className="hoja max-h-[85vh] w-full max-w-md overflow-hidden">
         <div className="max-h-[85vh] overflow-y-auto">
-        <div className="flex items-center justify-between border-b border-porcelain-200 p-5">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-porcelain-200 bg-porcelain-100 p-5">
           <div>
             <p className="font-display font-bold text-ink">Corregir {sale.invoice?.numero ?? 'factura'}</p>
             <p className="text-xs text-muted">Cambia el cliente, ajusta cantidad/precio o quita una linea.</p>
           </div>
-          <button onClick={onClose} className="rounded p-1 text-muted hover:bg-porcelain-200">
+          <button onClick={onClose} className="btn-icono text-muted hover:bg-porcelain-200">
             <X size={18} />
           </button>
         </div>
@@ -356,7 +356,7 @@ function EditSaleModal({ sale, onClose, onDone }: { sale: Sale; onClose: () => v
             {cliente && (
               <button
                 onClick={() => setCliente(null)}
-                className="rounded-lg p-1.5 text-brick-500 hover:bg-brick-100"
+                className="btn-icono text-brick-500 hover:bg-brick-100"
                 title="Dejar la factura como consumidor final"
               >
                 <X size={15} />

@@ -272,6 +272,42 @@ textarea {
   .fila-filtros > * {
     @apply shrink-0 whitespace-nowrap;
   }
+  /* Ventanas (detalle de venta, deuda, formularios). En PC flotan al centro;
+     en el celular son una "hoja" pegada abajo, a todo el ancho: se alcanza
+     con el pulgar y no desperdicia los margenes de una pantalla de 360px. */
+  .capa-modal {
+    @apply fixed inset-0 flex items-end justify-center bg-espresso-950/50 md:items-center md:p-4;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Sin @layer y con dos clases: le gana a los max-h-[85vh] / rounded que cada
+   ventana trae en su propio className. */
+@media (max-width: 767.98px) {
+  .capa-modal > .hoja {
+    max-height: 92dvh;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: hoja-sube 0.2s ease-out;
+  }
+  .capa-modal > .hoja > * {
+    max-height: 92dvh;
+  }
+}
+@keyframes hoja-sube {
+  from {
+    transform: translateY(24px);
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .capa-modal > .hoja {
+    animation: none;
+  }
+}
+
+@layer components {
 }
 
 /* Motivo de recibo: borde perforado usado en previews de factura dentro del POS */

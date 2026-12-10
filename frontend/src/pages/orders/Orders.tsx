@@ -277,15 +277,15 @@ function ConfirmarEntrega({
   onConfirm: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-espresso-950/50 p-4">
+    <div className="capa-modal z-50">
       {/* El scroll va en el div de adentro, no en el Card: Chrome no recorta
           la barra de scroll a las esquinas redondeadas cuando overflow y
           border-radius estan en el mismo elemento. */}
-      <Card className="max-h-[90vh] w-full max-w-sm overflow-hidden">
+      <Card className="hoja max-h-[90vh] w-full max-w-sm overflow-hidden">
         <div className="max-h-[90vh] overflow-y-auto p-5">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-display font-bold text-ink">Confirmar entrega</h2>
-          <button onClick={onClose} className="rounded p-1 text-muted hover:bg-porcelain-200">
+          <button onClick={onClose} className="btn-icono text-muted hover:bg-porcelain-200">
             <X size={18} />
           </button>
         </div>
@@ -592,18 +592,18 @@ function AtenderPedidoWebModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-espresso-950/50 p-4">
+    <div className="capa-modal z-50">
       {/* El scroll va en el div de adentro, no en el Card: Chrome no recorta
           la barra de scroll a las esquinas redondeadas cuando overflow y
           border-radius estan en el mismo elemento. */}
-      <Card className="flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden">
+      <Card className="hoja flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden">
         <div className="max-h-[90vh] overflow-y-auto p-5">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="flex items-center gap-1.5 font-display font-bold text-ink">
             Atender {pedido.codigo}
             <CopiarCodigo codigo={pedido.codigo} />
           </h2>
-          <button onClick={onClose} className="rounded p-1 text-muted hover:bg-porcelain-200">
+          <button onClick={onClose} className="btn-icono text-muted hover:bg-porcelain-200">
             <X size={18} />
           </button>
         </div>

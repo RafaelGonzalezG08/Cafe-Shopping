@@ -515,11 +515,11 @@ export default function Settings() {
       </div>
 
       {restoreTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
+        <div className="capa-modal z-50">
           {/* El scroll va en el div de adentro, no en el Card: Chrome no
               recorta la barra de scroll a las esquinas redondeadas cuando
               overflow y border-radius estan en el mismo elemento. */}
-          <Card className="max-h-[90vh] w-full max-w-sm overflow-hidden">
+          <Card className="hoja max-h-[90vh] w-full max-w-sm overflow-hidden">
             <div className="max-h-[90vh] overflow-y-auto p-5">
             <h3 className="mb-2 flex items-center gap-2 font-display text-sm font-bold text-brick-600">
               <AlertTriangle size={16} /> Restaurar respaldo

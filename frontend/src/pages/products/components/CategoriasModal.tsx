@@ -66,17 +66,17 @@ export function CategoriasModal({
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
+    <div className="capa-modal z-50">
       {/* El scroll va en el div de adentro, no en el Card: Chrome no recorta
           la barra de scroll a las esquinas redondeadas cuando overflow y
           border-radius estan en el mismo elemento. */}
-      <Card className="max-h-[90vh] w-full max-w-md overflow-hidden shadow-flotante">
+      <Card className="hoja max-h-[90vh] w-full max-w-md overflow-hidden shadow-flotante">
         <div className="max-h-[90vh] overflow-y-auto p-5">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
             <Tag size={16} /> Categorias de joyas
           </h3>
-          <button type="button" onClick={onClose} className="rounded p-1 text-muted hover:bg-porcelain-100">
+          <button type="button" onClick={onClose} className="btn-icono text-muted hover:bg-porcelain-200">
             <X size={16} />
           </button>
         </div>

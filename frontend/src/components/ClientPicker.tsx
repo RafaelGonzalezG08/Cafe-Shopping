@@ -104,13 +104,13 @@ function ClientSearchModal({ onSelect, onClose }: { onSelect: (client: Client) =
   });
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/40 p-4">
-      <Card className="flex max-h-[70vh] w-full max-w-md flex-col p-5">
+    <div className="capa-modal z-[60]">
+      <Card className="hoja flex max-h-[70vh] w-full max-w-md flex-col p-5">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="font-display text-base font-semibold text-ink">
             {creando ? 'Cliente nuevo' : 'Buscar cliente'}
           </h3>
-          <button type="button" onClick={onClose} className="rounded p-1 text-muted hover:bg-porcelain-100">
+          <button type="button" onClick={onClose} className="btn-icono text-muted hover:bg-porcelain-200">
             <X size={16} />
           </button>
         </div>

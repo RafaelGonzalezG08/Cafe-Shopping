@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { Save, Globe } from 'lucide-react';
+import { ChevronDown, ExternalLink, Globe, Save } from 'lucide-react';
 import { Button } from '../../../components/ui';
 import { settingsApi } from '../../../api/settings.api';
 
@@ -82,6 +82,14 @@ export function CatalogoWeb({
     },
   });
 
+  // Con los tres datos de Cloudflare puestos el catalogo ya se publica solo:
+  // lo de todos los dias (abrirlo, regenerarlo) va arriba y la configuracion
+  // tecnica queda plegada. Antes el boton "Generar" quedaba al fondo de un
+  // muro de instrucciones que solo se leen una vez.
+  const proyecto = cloudflarePagesProject.trim();
+  const enLinea = Boolean(cloudflareApiToken.trim() && cloudflareAccountId.trim() && proyecto);
+  const urlCatalogo = resultado?.cloudflareUrl || (proyecto ? `https://${proyecto}.pages.dev` : '');
+
   return (
     <div>
       <p className="mb-3 text-xs text-muted">
@@ -90,6 +98,23 @@ export function CatalogoWeb({
       </p>
 
       <div className="space-y-3">
+        {enLinea && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-sage-100 p-3">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-sage-700">Tu catalogo esta en linea</p>
+              <p className="text-xs text-sage-700">Se actualiza solo a los pocos minutos de cada venta o cambio.</p>
+            </div>
+            <a
+              href={urlCatalogo}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-porcelain-100 px-3 text-sm font-medium text-ink shadow-neu-sm hover:bg-porcelain-200"
+            >
+              <ExternalLink size={15} className="shrink-0" /> Abrir catalogo
+            </a>
+          </div>
+        )}
+
         <div>
           <label className="mb-1 block text-[13px] font-medium text-muted">
             WhatsApp para pedidos *
@@ -113,131 +138,12 @@ export function CatalogoWeb({
           />
         </div>
 
-        <div className="border-t border-porcelain-200 pt-3">
-          <p className="mb-2 text-[13px] font-medium text-muted">
-            Pedidos web automaticos (opcional)
-          </p>
-          <p className="mb-2 text-xs text-muted">
-            Sin esto, los pedidos siguen llegando por WhatsApp igual — solo hay que pegar el mensaje en
-            Pedidos web. Con esto puesto, la app los revisa y los crea sola cada pocos minutos.
-          </p>
-          <div className="space-y-2">
-            <div>
-              <label className="mb-1 block text-[13px] font-medium text-muted">
-                URL del relevo
-              </label>
-              <input
-                value={relevoPedidosUrl}
-                onChange={(e) => onChange('relevoPedidosUrl', e.target.value)}
-                placeholder="https://cafe-shopping-pedidos.tu-usuario.workers.dev"
-                className="w-full rounded-lg border border-porcelain-300 px-3 py-2 text-sm outline-none focus:border-copper-500"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-[13px] font-medium text-muted">
-                Clave secreta del relevo
-              </label>
-              <input
-                type="password"
-                value={relevoPedidosClave}
-                onChange={(e) => onChange('relevoPedidosClave', e.target.value)}
-                placeholder="La misma que pusiste en Cloudflare"
-                className="w-full rounded-lg border border-porcelain-300 px-3 py-2 text-sm outline-none focus:border-copper-500"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="border-t border-porcelain-200 pt-3">
-          <p className="mb-2 text-[13px] font-medium text-muted">
-            Publicar el catalogo solo (opcional)
-          </p>
-          <p className="mb-2 text-xs leading-relaxed text-muted">
-            Con esto puesto, cada vez que algo cambia (una pieza se agota, cambia un precio,
-            entra una pieza nueva) la app <strong>sube el catalogo a Cloudflare Pages sola</strong> —
-            no hay que volver a arrastrar el folder. Es gratis y es la misma cuenta de{' '}
-            <strong>Cloudflare</strong> del relevo de pedidos, si ya la tienes.
-          </p>
-          <ol className="mb-3 list-inside list-decimal space-y-1 text-xs leading-relaxed text-muted">
-            <li>
-              En Cloudflare: <strong>Workers &amp; Pages &rarr; Create &rarr; Pages &rarr; Upload assets</strong>,
-              dale un nombre (ese nombre es el <strong>Project name</strong> de abajo) y sube cualquier
-              archivo para crearlo — la app se encarga de reemplazarlo despues.
-            </li>
-            <li>
-              <strong>dash.cloudflare.com &rarr; tu cuenta &rarr; API Tokens &rarr; Create Token</strong>{' '}
-              (Custom Token) con permiso <strong>Account &rarr; Cloudflare Pages &rarr; Edit</strong>.
-            </li>
-            <li>
-              El <strong>Account ID</strong> esta en la misma pagina de Overview, a la derecha.
-            </li>
-          </ol>
-          <div className="space-y-2">
-            <div>
-              <label className="mb-1 block text-[13px] font-medium text-muted">
-                Token de API de Cloudflare
-              </label>
-              <input
-                type="password"
-                value={cloudflareApiToken}
-                onChange={(e) => onChange('cloudflareApiToken', e.target.value)}
-                placeholder="Token con permiso Cloudflare Pages: Edit"
-                autoComplete="off"
-                className="w-full rounded-lg border border-porcelain-300 px-3 py-2 text-sm outline-none focus:border-copper-500"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-[13px] font-medium text-muted">
-                Account ID de Cloudflare
-              </label>
-              <input
-                value={cloudflareAccountId}
-                onChange={(e) => onChange('cloudflareAccountId', e.target.value)}
-                placeholder="El de la pagina Overview de tu cuenta"
-                autoComplete="off"
-                className="w-full rounded-lg border border-porcelain-300 px-3 py-2 text-sm outline-none focus:border-copper-500"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-[13px] font-medium text-muted">
-                Nombre del proyecto de Pages
-              </label>
-              <input
-                value={cloudflarePagesProject}
-                onChange={(e) => onChange('cloudflarePagesProject', e.target.value)}
-                placeholder="mi-catalogo"
-                autoComplete="off"
-                className="w-full rounded-lg border border-porcelain-300 px-3 py-2 text-sm outline-none focus:border-copper-500"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="border-t border-porcelain-200 pt-3">
-          <p className="mb-2 text-[13px] font-medium text-muted">
-            Punto de venta desde el catalogo (opcional)
-          </p>
-          <p className="text-xs leading-relaxed text-muted">
-            En la pagina del catalogo, manteniendo pulsado el boton <strong>Filtros</strong> por 2
-            segundos aparece un cuadro para una clave. Con esa clave, el personal puede registrar una
-            venta real desde el celular y esa venta cae sola en la app (factura, stock, y deuda si es
-            a credito), a nombre del usuario <strong>Ventas web</strong>.
-          </p>
-          <p className="mt-2 text-xs leading-relaxed text-muted">
-            La clave del punto de venta es <strong>otro secreto de Cloudflare</strong>, aparte de la
-            de arriba: en tu Worker <code>cafe-shopping-pedidos</code> &rarr;{' '}
-            <strong>Settings &rarr; Variables and Secrets &rarr; Add</strong>, nombre{' '}
-            <code>CLAVE_POS</code>, tipo Secret. La pide de nuevo en cada recarga de la pagina o
-            pasados 5 minutos. Sin ese secreto puesto, el punto de venta simplemente no funciona.
-          </p>
-        </div>
-
         <div className="flex flex-wrap gap-2">
+          <Button onClick={() => generar.mutate()} disabled={generar.isPending || !telefonoWhatsapp.trim()}>
+            <Globe size={15} /> {generar.isPending ? 'Generando...' : enLinea ? 'Publicar ahora' : 'Generar catalogo'}
+          </Button>
           <Button variant="secondary" onClick={onGuardar} disabled={guardando}>
             <Save size={15} /> Guardar datos
-          </Button>
-          <Button onClick={() => generar.mutate()} disabled={generar.isPending || !telefonoWhatsapp.trim()}>
-            <Globe size={15} /> {generar.isPending ? 'Generando...' : 'Generar catalogo'}
           </Button>
         </div>
 
@@ -317,6 +223,137 @@ export function CatalogoWeb({
             )}
           </div>
         )}
+
+        <details className="group rounded-lg border border-borde" open={!enLinea}>
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-[13px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+            Conexion con Cloudflare y pedidos automaticos
+            <ChevronDown size={16} className="shrink-0 text-muted transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="space-y-3 px-3 pb-3">
+          <div className="border-t border-porcelain-200 pt-3">
+            <p className="mb-2 text-[13px] font-medium text-muted">
+              Pedidos web automaticos (opcional)
+            </p>
+            <p className="mb-2 text-xs text-muted">
+              Sin esto, los pedidos siguen llegando por WhatsApp igual — solo hay que pegar el mensaje en
+              Pedidos web. Con esto puesto, la app los revisa y los crea sola cada pocos minutos.
+            </p>
+            <div className="space-y-2">
+              <div>
+                <label className="mb-1 block text-[13px] font-medium text-muted">
+                  URL del relevo
+                </label>
+                <input
+                  value={relevoPedidosUrl}
+                  onChange={(e) => onChange('relevoPedidosUrl', e.target.value)}
+                  placeholder="https://cafe-shopping-pedidos.tu-usuario.workers.dev"
+                  className="w-full rounded-lg border border-porcelain-300 px-3 py-2 text-sm outline-none focus:border-copper-500"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[13px] font-medium text-muted">
+                  Clave secreta del relevo
+                </label>
+                <input
+                  type="password"
+                  value={relevoPedidosClave}
+                  onChange={(e) => onChange('relevoPedidosClave', e.target.value)}
+                  placeholder="La misma que pusiste en Cloudflare"
+                  className="w-full rounded-lg border border-porcelain-300 px-3 py-2 text-sm outline-none focus:border-copper-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-porcelain-200 pt-3">
+            <p className="mb-2 text-[13px] font-medium text-muted">
+              Publicar el catalogo solo (opcional)
+            </p>
+            <p className="mb-2 text-xs leading-relaxed text-muted">
+              Con esto puesto, cada vez que algo cambia (una pieza se agota, cambia un precio,
+              entra una pieza nueva) la app <strong>sube el catalogo a Cloudflare Pages sola</strong> —
+              no hay que volver a arrastrar el folder. Es gratis y es la misma cuenta de{' '}
+              <strong>Cloudflare</strong> del relevo de pedidos, si ya la tienes.
+            </p>
+            <ol className="mb-3 list-inside list-decimal space-y-1 text-xs leading-relaxed text-muted">
+              <li>
+                En Cloudflare: <strong>Workers &amp; Pages &rarr; Create &rarr; Pages &rarr; Upload assets</strong>,
+                dale un nombre (ese nombre es el <strong>Project name</strong> de abajo) y sube cualquier
+                archivo para crearlo — la app se encarga de reemplazarlo despues.
+              </li>
+              <li>
+                <strong>dash.cloudflare.com &rarr; tu cuenta &rarr; API Tokens &rarr; Create Token</strong>{' '}
+                (Custom Token) con permiso <strong>Account &rarr; Cloudflare Pages &rarr; Edit</strong>.
+              </li>
+              <li>
+                El <strong>Account ID</strong> esta en la misma pagina de Overview, a la derecha.
+              </li>
+            </ol>
+            <div className="space-y-2">
+              <div>
+                <label className="mb-1 block text-[13px] font-medium text-muted">
+                  Token de API de Cloudflare
+                </label>
+                <input
+                  type="password"
+                  value={cloudflareApiToken}
+                  onChange={(e) => onChange('cloudflareApiToken', e.target.value)}
+                  placeholder="Token con permiso Cloudflare Pages: Edit"
+                  autoComplete="off"
+                  className="w-full rounded-lg border border-porcelain-300 px-3 py-2 text-sm outline-none focus:border-copper-500"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[13px] font-medium text-muted">
+                  Account ID de Cloudflare
+                </label>
+                <input
+                  value={cloudflareAccountId}
+                  onChange={(e) => onChange('cloudflareAccountId', e.target.value)}
+                  placeholder="El de la pagina Overview de tu cuenta"
+                  autoComplete="off"
+                  className="w-full rounded-lg border border-porcelain-300 px-3 py-2 text-sm outline-none focus:border-copper-500"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[13px] font-medium text-muted">
+                  Nombre del proyecto de Pages
+                </label>
+                <input
+                  value={cloudflarePagesProject}
+                  onChange={(e) => onChange('cloudflarePagesProject', e.target.value)}
+                  placeholder="mi-catalogo"
+                  autoComplete="off"
+                  className="w-full rounded-lg border border-porcelain-300 px-3 py-2 text-sm outline-none focus:border-copper-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-porcelain-200 pt-3">
+            <p className="mb-2 text-[13px] font-medium text-muted">
+              Punto de venta desde el catalogo (opcional)
+            </p>
+            <p className="text-xs leading-relaxed text-muted">
+              En la pagina del catalogo, manteniendo pulsado el boton <strong>Filtros</strong> por 2
+              segundos aparece un cuadro para una clave. Con esa clave, el personal puede registrar una
+              venta real desde el celular y esa venta cae sola en la app (factura, stock, y deuda si es
+              a credito), a nombre del usuario <strong>Ventas web</strong>.
+            </p>
+            <p className="mt-2 text-xs leading-relaxed text-muted">
+              La clave del punto de venta es <strong>otro secreto de Cloudflare</strong>, aparte de la
+              de arriba: en tu Worker <code>cafe-shopping-pedidos</code> &rarr;{' '}
+              <strong>Settings &rarr; Variables and Secrets &rarr; Add</strong>, nombre{' '}
+              <code>CLAVE_POS</code>, tipo Secret. La pide de nuevo en cada recarga de la pagina o
+              pasados 5 minutos. Sin ese secreto puesto, el punto de venta simplemente no funciona.
+            </p>
+          </div>
+
+            <Button variant="secondary" onClick={onGuardar} disabled={guardando}>
+              <Save size={15} /> Guardar datos
+            </Button>
+          </div>
+        </details>
       </div>
     </div>
   );

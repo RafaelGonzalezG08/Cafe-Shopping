@@ -94,8 +94,8 @@ export function DebtDetailModal({ debt, onClose }: { debt: ClientDebt; onClose: 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-espresso-950/50 p-4">
-      <Card className="grid max-h-[85vh] w-full max-w-3xl grid-cols-1 overflow-hidden md:grid-cols-2">
+    <div className="capa-modal z-50">
+      <Card className="hoja grid max-h-[85vh] w-full max-w-3xl grid-cols-1 overflow-hidden md:grid-cols-2">
         <div className="flex max-h-[85vh] min-w-0 flex-col overflow-y-auto overflow-x-hidden border-b border-porcelain-200 p-5 md:border-b-0 md:border-r">
           <div className="mb-4 flex items-center justify-between">
             <div>
@@ -212,7 +212,7 @@ export function DebtDetailModal({ debt, onClose }: { debt: ClientDebt; onClose: 
         <div className="hidden max-h-[85vh] flex-col overflow-y-auto bg-porcelain-100 p-5 md:flex">
           <div className="mb-3 flex items-center justify-between">
             <p className="text-[13px] font-medium text-muted">Factura</p>
-            <button onClick={onClose} className="rounded p-1 text-muted hover:bg-porcelain-200">
+            <button onClick={onClose} className="btn-icono text-muted hover:bg-porcelain-200">
               <X size={18} />
             </button>
           </div>
