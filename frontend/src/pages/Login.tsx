@@ -28,9 +28,9 @@ function Encabezado({ subtitulo }: { subtitulo: string }) {
 const ETIQUETA = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-muted';
 
 /**
- * Esta PC o la nube. Mientras se prueba la nube, el negocio sigue en la PC:
- * por eso el valor por defecto es la PC y el cambio es a mano. No aparece si
- * la app se abrio desde la direccion de la nube (ahi no hay PC que elegir).
+ * Esta PC o la nube. Por defecto la nube (ver lib/servidor.ts); "Esta PC"
+ * queda como respaldo por si alguna vez hay que volver al backend local. No
+ * aparece si la app se abrio desde la direccion de la nube (ahi no hay PC).
  *
  * Al cambiar se recarga la pagina: asi no queda nada en memoria (cache de
  * consultas, primer arranque) del otro servidor.
