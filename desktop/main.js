@@ -81,7 +81,7 @@ function createSplashWindow() {
     center: true,
     show: true,
     icon: path.join(__dirname, 'build', 'icon.png'),
-    webPreferences: { contextIsolation: true, preload: path.join(__dirname, 'preload.js') },
+    webPreferences: { contextIsolation: true },
   });
   splashWindow.loadFile(path.join(__dirname, 'splash.html'));
 }
@@ -211,6 +211,10 @@ function launchWhatsappAgent() {
 const COLOR_BARRA_TITULO = '#fbf7f8';
 const COLOR_SIMBOLOS_BARRA = '#2a2125';
 const ALTO_BARRA_TITULO = 36;
+// Los botones de Windows se pintan 1px mas bajos que la barra: la barra de la
+// pagina lleva una linea abajo (border-b) y, con el mismo alto, los botones la
+// tapaban y la linea se cortaba en la esquina derecha.
+const ALTO_BOTONES_VENTANA = ALTO_BARRA_TITULO - 1;
 const HEX = /^#[0-9a-f]{6}$/i;
 
 // Repinta los botones de Windows al cambiar de tema. Solo acepta colores
@@ -220,7 +224,7 @@ ipcMain.on('barra-titulo:colores', (evento, colores) => {
   if (!ventana || process.platform !== 'win32') return;
   const { fondo, simbolos } = colores || {};
   if (!HEX.test(String(fondo)) || !HEX.test(String(simbolos))) return;
-  ventana.setTitleBarOverlay({ color: fondo, symbolColor: simbolos, height: ALTO_BARRA_TITULO });
+  ventana.setTitleBarOverlay({ color: fondo, symbolColor: simbolos, height: ALTO_BOTONES_VENTANA });
 });
 
 /**
@@ -246,10 +250,12 @@ async function createMainWindow(url) {
     ...(process.platform === 'win32'
       ? {
           titleBarStyle: 'hidden',
-          titleBarOverlay: { color: COLOR_BARRA_TITULO, symbolColor: COLOR_SIMBOLOS_BARRA, height: ALTO_BARRA_TITULO },
+          titleBarOverlay: { color: COLOR_BARRA_TITULO, symbolColor: COLOR_SIMBOLOS_BARRA, height: ALTO_BOTONES_VENTANA },
         }
       : {}),
-    webPreferences: { contextIsolation: true },
+    // preload.js: puente para que BarraTitulo.tsx le pase a Windows los colores
+    // del tema (sin esto, en oscuro los botones se quedaban blancos).
+    webPreferences: { contextIsolation: true, preload: path.join(__dirname, 'preload.js') },
   });
 
   mainWindow.once('ready-to-show', () => {
