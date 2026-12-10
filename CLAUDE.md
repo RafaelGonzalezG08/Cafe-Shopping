@@ -55,6 +55,12 @@ Electron (desktop/main.js)
   Pages es solo el index.html: las fotos salen de `GET /catalogo/fotos/*`
   (publica, solo products/ y branding/). Sin portar a proposito: data-import
   (ya no hay PCs que sincronizar) y backups (D1 Time Travel).
+  Publicada en https://cafe-shopping-api.joserafaelg0812.workers.dev (secretos en
+  cloud-api/.secretos-produccion.json, ignorado por git). Copiar los datos de
+  la PC (re-ejecutable, BORRA lo de la nube primero; siempre sobre una COPIA
+  de la .db): cloud-api/scripts/migrar-datos.mjs y subir-archivos.mjs. La
+  copia deja vacios el relevo y Cloudflare Pages del perfil: se ponen el dia
+  del cambio, o la nube le quitaria los pedidos a la PC.
 
 ## Comandos
 
