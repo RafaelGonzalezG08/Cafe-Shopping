@@ -464,9 +464,12 @@ export function generarHtml(datos: DatosCatalogo): string {
     .btn-buscar{height:38px;padding:0 .9rem}
     .btn-filtros{height:48px;padding:0 .8rem}
     .accesos{padding:.65rem .9rem .2rem}
-    .mosaico{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
-    .info-cat{padding:.7rem .8rem .85rem}
-    .nombre-cat{font-size:1.08rem}
+    /* Celular: una tarjeta por fila, a todo el ancho. Foto 16:10 (no 4:3)
+       para que cada tarjeta no ocupe casi toda la pantalla. */
+    .mosaico{grid-template-columns:minmax(0,1fr);gap:.9rem}
+    .foto-cat{aspect-ratio:16/10}
+    .info-cat{padding:.85rem 1rem 1rem}
+    .nombre-cat{font-size:1.3rem}
     /* Celular: boton grande a todo el ancho, al pie de la tarjeta (zona de
        toque de 46px), en el rosa de accion para que se vea que se toca. */
     .ver-cat{align-self:stretch;display:flex;align-items:center;justify-content:center;min-height:46px;
