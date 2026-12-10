@@ -1,6 +1,11 @@
 // Fase 3: copia los datos reales de la app de escritorio a la nube (D1).
 //
-//   node scripts/migrar-datos.mjs <ruta a la COPIA de cafe-shopping.db> <salida.sql>
+//   node scripts/migrar-datos.mjs <ruta a la COPIA de cafe-shopping.db> <salida.sql> [--cambio]
+//
+// --cambio: el dia que el negocio se pasa a la nube. Copia TAMBIEN el relevo
+// de pedidos y Cloudflare Pages del perfil, para que desde ese momento la
+// nube traiga los pedidos del catalogo y lo publique. Sin el flag se dejan
+// vacios (modo prueba: la PC sigue recibiendo los pedidos).
 //
 // Solo LEE la base indicada (abierta en modo lectura): trabajar siempre sobre
 // una copia, nunca sobre el archivo que la app esta usando.
@@ -25,7 +30,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const [origen, salida] = process.argv.slice(2);
+const [origen, salida] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const esCambio = process.argv.includes('--cambio');
 if (!origen || !salida) {
   console.error('Uso: node scripts/migrar-datos.mjs <copia.db> <salida.sql>');
   process.exit(1);
@@ -105,7 +111,8 @@ for (const t of ORDEN) {
   let filas = real.prepare(`SELECT ${cols.map((c) => `"${c.name}"`).join(', ')} FROM "${t}" ORDER BY rowid`).all();
 
   if (t === 'business_profile') {
-    filas = filas.slice(0, 1).map((f) => ({
+    filas = filas.slice(0, 1);
+    if (!esCambio) filas = filas.map((f) => ({
       ...f,
       relevo_pedidos_url: null,
       relevo_pedidos_clave: null,
@@ -125,4 +132,5 @@ for (const t of ORDEN) {
 
 fs.writeFileSync(salida, lineas.join('\n') + '\n');
 console.log(JSON.stringify(resumen, null, 1));
+console.log(esCambio ? 'MODO CAMBIO: relevo y Cloudflare Pages copiados (la nube toma los pedidos).' : 'Modo prueba: relevo y Cloudflare Pages vacios en la nube.');
 console.log(`SQL: ${salida} (${(fs.statSync(salida).size / 1024).toFixed(0)} KB)`);
