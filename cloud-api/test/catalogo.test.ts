@@ -1,7 +1,7 @@
 import { env, SELF } from 'cloudflare:test';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { crearAdmin, crearUsuario, formProducto, pedir } from './ayuda';
-import { regenerarSiCambio } from '../src/catalogo/servicio';
+import { CLAVE_ENTRADA, regenerarSiCambio } from '../src/catalogo/servicio';
 
 let admin: string;
 let cajero: string;
@@ -96,6 +96,18 @@ describe('catalogo', () => {
     expect(r).toMatchObject({ ok: true, cloudflare: 'publicado', productos: 1 });
     expect(pages.html).toContain('Collar sol');
     expect(pages.html).not.toContain('Anillo luna');
+  });
+
+  it('un diseño nuevo del catalogo (misma data, otra plantilla) se republica solo', async () => {
+    pagesFalso();
+    await regenerarSiCambio(env);
+    expect(await regenerarSiCambio(env)).toBeNull();
+    // Simula la huella que quedo guardada con la plantilla anterior: misma
+    // data, otro codigo de plantilla.
+    await env.DB.prepare(`UPDATE estado_sistema SET valor = 'huella-de-la-plantilla-vieja' WHERE clave = ?1`)
+      .bind(CLAVE_ENTRADA)
+      .run();
+    expect(await regenerarSiCambio(env)).toMatchObject({ ok: true });
   });
 
   it('si Cloudflare falla, el proximo ciclo lo reintenta', async () => {

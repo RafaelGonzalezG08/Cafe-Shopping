@@ -63,7 +63,13 @@ const fotoPublica = (origen: string, url: string | null) =>
  * Huella barata de todo lo que entra al catalogo (sin armar el HTML): el cron
  * la compara cada 3 minutos y solo regenera si algo cambio. Las ventas mueven
  * products.updated_at (stock), asi que tambien cuentan.
+ *
+ * Tambien entra el codigo de la plantilla: al publicar un diseño nuevo del
+ * catalogo los datos no cambian, y sin esto la pagina en linea se quedaba con
+ * el diseño viejo hasta la proxima venta o hasta tocar "Generar catalogo".
  */
+const fuentePlantilla = generarHtml.toString();
+
 export async function huellaEntrada(db: D1Database): Promise<string> {
   const r = await db
     .prepare(
@@ -72,7 +78,7 @@ export async function huellaEntrada(db: D1Database): Promise<string> {
               (SELECT COALESCE(MAX(updated_at), 0) FROM business_profile) AS n`,
     )
     .first<{ p: string; c: string; n: number }>();
-  return sha256(`${r?.p}|${r?.c}|${r?.n}`);
+  return sha256(`${r?.p}|${r?.c}|${r?.n}|${await sha256(fuentePlantilla, 16)}`);
 }
 
 export async function generarCatalogo(env: Env, origen: string, forzar = false): Promise<ResultadoGenerar> {
