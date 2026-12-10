@@ -76,7 +76,7 @@ export default function Costs() {
         ) : (
           <>
             {/* Celular: tarjetas, con todos los numeros -- es un reporte de solo lectura, no hace falta un panel aparte. */}
-            <div className="space-y-2 md:hidden">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-2 xl:hidden">
               {pag.visibles.map((p) => (
                 <div key={p.productId ?? p.nombre} className="rounded-lg border border-porcelain-200 p-3">
                   <div className="flex items-start justify-between gap-2">
@@ -113,8 +113,8 @@ export default function Costs() {
               ))}
             </div>
 
-            {/* PC: tabla, sin cambios. */}
-            <div className="hidden overflow-x-auto md:block">
+            {/* Desde 1280px: tabla (necesita ~800px). Por debajo van las tarjetas, en tantas columnas de 18rem como quepan: a 1024 la tabla no cabia al lado del menu y cortaba columnas. */}
+            <div className="hidden overflow-x-auto xl:block">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-porcelain-200 text-xs font-medium text-muted">

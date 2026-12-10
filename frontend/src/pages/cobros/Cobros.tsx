@@ -76,7 +76,7 @@ export default function Cobros() {
       ) : (
         <>
           {/* Celular: tarjetas. El detalle completo (abonos, factura) vive en DebtDetailModal. */}
-          <div className="space-y-2 md:hidden">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-2 xl:hidden">
             {pag.visibles.map((debt) => {
               const total = Number(debt.amountTotal ?? 0);
               const pagado = Number(debt.amountPaid ?? 0);
@@ -107,8 +107,8 @@ export default function Cobros() {
             })}
           </div>
 
-          {/* PC: tabla, sin cambios. */}
-          <Card className="hidden overflow-hidden md:block">
+          {/* Desde 1280px: tabla (necesita ~800px). Por debajo van las tarjetas, en tantas columnas de 18rem como quepan: a 1024 la tabla no cabia al lado del menu y cortaba columnas. */}
+          <Card className="hidden overflow-hidden xl:block">
           <table className="w-full text-sm">
             <thead className="bg-porcelain-100 text-left text-xs font-medium text-muted">
               <tr>

@@ -64,8 +64,8 @@ export default function Expenses() {
           gasto sin bajar antes por toda la tabla. En escritorio (lg+) el
           order-2/order-1 lo regresa a tabla-izquierda + form-derecha, como
           ya estaba. */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="order-2 lg:order-1">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="order-2 min-w-0 lg:order-1">
           {isLoading ? (
             <Skeleton />
           ) : expenses.length === 0 ? (
