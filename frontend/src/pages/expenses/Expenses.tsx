@@ -99,12 +99,12 @@ export default function Expenses() {
         </div>
 
         <Card className="order-1 h-fit p-4 lg:order-2">
-          <h2 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-muted">
+          <h2 className="mb-3 font-display text-base font-semibold text-ink">
             Nuevo gasto
           </h2>
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">Categoria</label>
+              <label className="mb-1 block text-[13px] font-medium text-muted">Categoria</label>
               <input
                 value={form.categoria}
                 onChange={(e) => setForm((f) => ({ ...f, categoria: e.target.value }))}
@@ -113,7 +113,7 @@ export default function Expenses() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">Descripcion</label>
+              <label className="mb-1 block text-[13px] font-medium text-muted">Descripcion</label>
               <input
                 value={form.descripcion}
                 onChange={(e) => setForm((f) => ({ ...f, descripcion: e.target.value }))}
@@ -121,7 +121,7 @@ export default function Expenses() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">Monto</label>
+              <label className="mb-1 block text-[13px] font-medium text-muted">Monto</label>
               <input
                 type="number"
                 min="0"

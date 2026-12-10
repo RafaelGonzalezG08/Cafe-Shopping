@@ -109,20 +109,20 @@ export function DebtDetailModal({ debt, onClose }: { debt: ClientDebt; onClose: 
 
           <div className="mb-4 grid grid-cols-3 gap-2 text-center">
             <div className="rounded-lg bg-porcelain-100 p-2.5">
-              <p className="text-[10px] uppercase tracking-wide text-muted">Total</p>
+              <p className="text-xs text-muted">Total</p>
               <p className="font-display font-bold tabular-nums text-ink">{formatMoney(total)}</p>
             </div>
             <div className="rounded-lg bg-sage-100 p-2.5">
-              <p className="text-[10px] uppercase tracking-wide text-sage-700">Abonado</p>
+              <p className="text-xs text-sage-700">Abonado</p>
               <p className="font-display font-bold tabular-nums text-sage-700">{formatMoney(pagado)}</p>
             </div>
             <div className="rounded-lg bg-brick-100 p-2.5">
-              <p className="text-[10px] uppercase tracking-wide text-brick-700">Saldo</p>
+              <p className="text-xs text-brick-700">Saldo</p>
               <p className="font-display font-bold tabular-nums text-brick-700">{formatMoney(saldo)}</p>
             </div>
           </div>
 
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Productos de la factura</p>
+          <p className="mb-2 text-[13px] font-medium text-muted">Productos de la factura</p>
           {isLoading ? (
             <Skeleton className="h-24" />
           ) : (
@@ -143,7 +143,7 @@ export function DebtDetailModal({ debt, onClose }: { debt: ClientDebt; onClose: 
 
           {abonos.length > 0 && (
             <>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Historial de abonos</p>
+              <p className="mb-2 text-[13px] font-medium text-muted">Historial de abonos</p>
               <div className="mb-4 divide-y divide-porcelain-200 rounded-lg border border-porcelain-200">
                 {abonos.map((p) => (
                   <div key={p.id} className="flex items-center justify-between px-3 py-2 text-sm">
@@ -170,7 +170,7 @@ export function DebtDetailModal({ debt, onClose }: { debt: ClientDebt; onClose: 
 
           {saldo > 0.01 ? (
             <form onSubmit={handleSubmit} className="mt-auto space-y-2.5 rounded-lg bg-porcelain-100 p-3.5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">Registrar abono</p>
+              <p className="text-[13px] font-medium text-muted">Registrar abono</p>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <input
                   type="number"
@@ -211,7 +211,7 @@ export function DebtDetailModal({ debt, onClose }: { debt: ClientDebt; onClose: 
 
         <div className="hidden max-h-[85vh] flex-col overflow-y-auto bg-porcelain-100 p-5 md:flex">
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Factura</p>
+            <p className="text-[13px] font-medium text-muted">Factura</p>
             <button onClick={onClose} className="rounded p-1 text-muted hover:bg-porcelain-200">
               <X size={18} />
             </button>

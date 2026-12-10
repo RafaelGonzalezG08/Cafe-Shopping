@@ -164,21 +164,21 @@ export default function Reports() {
 
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Card className="p-4">
-          <p className="text-xs font-medium uppercase text-muted">Ingresos</p>
+          <p className="text-xs font-medium text-muted">Ingresos</p>
           <p className="mt-1 font-display text-xl font-bold tabular-nums text-sage-600">
             {formatMoney(cashflow?.ingresos ?? 0)}
           </p>
           <p className="mt-0.5 text-[11px] text-muted">Todas las ventas del periodo</p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs font-medium uppercase text-muted">Egresos</p>
+          <p className="text-xs font-medium text-muted">Egresos</p>
           <p className="mt-1 font-display text-xl font-bold tabular-nums text-brick-500">
             {formatMoney(cashflow?.egresos ?? 0)}
           </p>
           <p className="mt-0.5 text-[11px] text-muted">Gastos del periodo</p>
         </Card>
         <Card className="p-4 ring-1 ring-copper-400">
-          <p className="text-xs font-medium uppercase text-copper-600">Saldo en caja</p>
+          <p className="text-xs font-medium text-copper-600">Saldo en caja</p>
           <p
             className={`mt-1 font-display text-xl font-bold tabular-nums ${
               (cashflow?.saldoEnCaja ?? 0) < 0 ? 'text-brick-500' : 'text-ink'
@@ -189,7 +189,7 @@ export default function Reports() {
           <p className="mt-0.5 text-[11px] text-muted">Contado + abonos cobrados &minus; gastos</p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs font-medium uppercase text-muted">Balance total</p>
+          <p className="text-xs font-medium text-muted">Balance total</p>
           <p
             className={`mt-1 font-display text-xl font-bold tabular-nums ${
               (cashflow?.balanceTotal ?? 0) < 0 ? 'text-brick-500' : 'text-ink'
@@ -202,7 +202,7 @@ export default function Reports() {
       </div>
 
       <Card className="mb-6 p-4">
-        <h2 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-muted">
+        <h2 className="mb-3 font-display text-base font-semibold text-ink">
           Ventas por periodo
         </h2>
         {salesReport.length === 0 ? (
@@ -234,7 +234,7 @@ export default function Reports() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="p-4">
-          <h2 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-muted">
+          <h2 className="mb-3 font-display text-base font-semibold text-ink">
             Clientes con deudas
           </h2>
           {debts.length === 0 ? (
@@ -262,7 +262,7 @@ export default function Reports() {
         </Card>
 
         <Card className="p-4">
-          <h2 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-muted">
+          <h2 className="mb-3 font-display text-base font-semibold text-ink">
             Gastos por categoria
           </h2>
           {!expensesReport || expensesReport.categorias.length === 0 ? (

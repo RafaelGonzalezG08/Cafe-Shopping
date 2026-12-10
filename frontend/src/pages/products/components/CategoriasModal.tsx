@@ -58,7 +58,7 @@ export function CategoriasModal({
       <Card className="max-h-[90vh] w-full max-w-sm overflow-hidden">
         <div className="max-h-[90vh] overflow-y-auto p-5">
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wide text-muted">
+          <h3 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
             <Tag size={16} /> Categorias de joyas
           </h3>
           <button type="button" onClick={onClose} className="rounded p-1 text-muted hover:bg-porcelain-100">

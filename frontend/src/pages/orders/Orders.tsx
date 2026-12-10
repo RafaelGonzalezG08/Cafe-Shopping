@@ -193,7 +193,7 @@ function PedidosTienda() {
                     <p className="font-display text-lg font-bold tabular-nums text-copper-600">
                       {formatMoney(order.sale?.total ?? 0)}
                     </p>
-                    <label className="mt-2 block text-[11px] font-semibold uppercase tracking-wide text-muted">
+                    <label className="mt-2 block text-xs font-medium text-muted">
                       Fecha de entrega
                     </label>
                     <input
@@ -640,7 +640,7 @@ function AtenderPedidoWebModal({
         </div>
 
         <div className="mb-3">
-          <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">Metodo de pago</p>
+          <p className="mb-1.5 text-[13px] font-medium text-muted">Metodo de pago</p>
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
             {METODOS_ATENDER.map((m) => (
               <button
@@ -685,7 +685,7 @@ function AtenderPedidoWebModal({
             </label>
             {esPedido && (
               <div className="mt-2.5">
-                <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-muted">
+                <label className="mb-1 block text-xs font-medium text-muted">
                   Fecha de entrega
                 </label>
                 <input

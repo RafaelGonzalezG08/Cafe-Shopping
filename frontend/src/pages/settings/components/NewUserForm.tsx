@@ -21,7 +21,7 @@ export function NewUserForm({ onSubmit }: { onSubmit: (payload: CrearUsuarioDto)
       }}
       className="space-y-2 border-t border-porcelain-200 pt-3"
     >
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted">Agregar usuario</p>
+      <p className="text-[13px] font-medium text-muted">Agregar usuario</p>
       <input
         placeholder="Nombre"
         value={form.nombre}

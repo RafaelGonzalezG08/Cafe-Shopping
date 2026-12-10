@@ -52,8 +52,24 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/costos', label: 'Costos', icon: PiggyBank, roles: ['ADMIN'] },
 ];
 
+/**
+ * Barra inferior del celular: los accesos de todos los dias, al alcance del
+ * pulgar (el menu lateral queda en "Mas"). Se toman en este orden los que el
+ * rol puede ver, hasta 3. Nombres cortos para que quepan a 360px.
+ */
+const ACCESOS_PULGAR: { to: string; corto: string }[] = [
+  { to: '/pos', corto: 'Vender' },
+  { to: '/ventas', corto: 'Ventas' },
+  { to: '/cobros', corto: 'Cobros' },
+  { to: '/', corto: 'Inicio' },
+  { to: '/clientes', corto: 'Clientes' },
+];
+
 /** Solo ADMIN administra la configuracion del negocio. */
 const ROLES_CONFIGURACION: Role[] = ['ADMIN'];
+
+/** El rol se guarda como ADMIN / CAJERO / CONTABILIDAD; en pantalla, en palabras. */
+const NOMBRE_ROL: Record<string, string> = { ADMIN: 'Administrador', CAJERO: 'Cajero', CONTABILIDAD: 'Contabilidad' };
 
 export function Layout() {
   const { user } = useAuthStore();
@@ -72,6 +88,10 @@ export function Layout() {
 
   const visibleItems = NAV_ITEMS.filter((item) => !item.roles || (user && item.roles.includes(user.role)));
   const puedeVerConfiguracion = Boolean(user && ROLES_CONFIGURACION.includes(user.role));
+  const accesosPulgar = ACCESOS_PULGAR.flatMap((a) => {
+    const item = visibleItems.find((i) => i.to === a.to);
+    return item ? [{ ...item, corto: a.corto }] : [];
+  }).slice(0, 3);
   const logoSrc = profile?.logoUrl
     ? urlConToken(profile.logoUrl.startsWith('http') ? profile.logoUrl : apiUrl(profile.logoUrl))
     : null;
@@ -159,7 +179,7 @@ export function Layout() {
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-ink">{user?.nombre}</p>
-              <p className="truncate text-[11px] uppercase tracking-wide text-muted">{user?.role}</p>
+              <p className="truncate text-xs text-muted">{NOMBRE_ROL[user?.role ?? ''] ?? user?.role}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -253,12 +273,50 @@ export function Layout() {
         </div>
         <div
           className="mx-auto max-w-6xl px-4 pt-6 md:px-10 md:pt-8"
-          style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
+          style={{ paddingBottom: '1.5rem' }}
         >
           <Outlet />
         </div>
       </main>
       </div>
+
+      {/* Solo celular. En el flujo (no fixed): nunca tapa el final de una lista. */}
+      <nav
+        aria-label="Accesos rapidos"
+        className="grid shrink-0 grid-cols-4 border-t border-borde bg-porcelain-100 md:hidden"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      >
+        {accesosPulgar.map(({ to, corto, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={to === '/'}
+            className={({ isActive }) =>
+              `flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium transition-colors ${
+                isActive ? 'text-copper-700' : 'text-muted active:bg-porcelain-200'
+              }`
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <span className={`flex h-7 w-12 items-center justify-center rounded-full ${isActive ? 'bg-copper-50' : ''}`}>
+                  <Icon size={19} strokeWidth={2} />
+                </span>
+                <span className="max-w-full truncate">{corto}</span>
+              </>
+            )}
+          </NavLink>
+        ))}
+        <button
+          onClick={() => setMenuAbierto(true)}
+          className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium text-muted active:bg-porcelain-200"
+        >
+          <span className="flex h-7 w-12 items-center justify-center rounded-full">
+            <Menu size={19} strokeWidth={2} />
+          </span>
+          Mas
+        </button>
+      </nav>
     </div>
   );
 }

@@ -31,7 +31,7 @@ export function ClientPicker({
 
   return (
     <div>
-      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
+      <p className="mb-1.5 text-[13px] font-medium text-muted">
         Cliente {required && <span className="text-brick-500">(requerido)</span>}
       </p>
 
@@ -107,7 +107,7 @@ function ClientSearchModal({ onSelect, onClose }: { onSelect: (client: Client) =
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/40 p-4">
       <Card className="flex max-h-[70vh] w-full max-w-md flex-col p-5">
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="font-display text-sm font-bold uppercase tracking-wide text-muted">
+          <h3 className="font-display text-base font-semibold text-ink">
             {creando ? 'Cliente nuevo' : 'Buscar cliente'}
           </h3>
           <button type="button" onClick={onClose} className="rounded p-1 text-muted hover:bg-porcelain-100">
@@ -118,7 +118,7 @@ function ClientSearchModal({ onSelect, onClose }: { onSelect: (client: Client) =
         {creando ? (
           <div className="space-y-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">Nombre</label>
+              <label className="mb-1 block text-[13px] font-medium text-muted">Nombre</label>
               <input
                 autoFocus
                 value={nombreNuevo}
@@ -127,7 +127,7 @@ function ClientSearchModal({ onSelect, onClose }: { onSelect: (client: Client) =
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">Telefono</label>
+              <label className="mb-1 block text-[13px] font-medium text-muted">Telefono</label>
               <input
                 value={telefonoNuevo}
                 onChange={(e) => setTelefonoNuevo(e.target.value)}

@@ -182,7 +182,7 @@ export default function Transactions() {
             <ArrowUpCircle size={18} />
           </span>
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-muted">Ingresos</p>
+            <p className="text-xs font-medium text-muted">Ingresos</p>
             <p className="font-display text-lg font-bold tabular-nums text-sage-600">
               {formatMoney(data?.totales.ingresos ?? 0)}
             </p>
@@ -193,7 +193,7 @@ export default function Transactions() {
             <ArrowDownCircle size={18} />
           </span>
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-muted">Egresos</p>
+            <p className="text-xs font-medium text-muted">Egresos</p>
             <p className="font-display text-lg font-bold tabular-nums text-brick-600">
               {formatMoney(data?.totales.egresos ?? 0)}
             </p>
@@ -204,7 +204,7 @@ export default function Transactions() {
             <Scale size={18} />
           </span>
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-muted">Neto</p>
+            <p className="text-xs font-medium text-muted">Neto</p>
             <p className="font-display text-lg font-bold tabular-nums text-ink">
               {formatMoney(data?.totales.neto ?? 0)}
             </p>
@@ -330,7 +330,7 @@ export default function Transactions() {
           <Card className="hidden overflow-hidden md:block">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-porcelain-100 text-left text-xs uppercase tracking-wide text-muted">
+              <thead className="bg-porcelain-100 text-left text-xs font-medium text-muted">
                 <tr>
                   <th className="px-4 py-2.5">Fecha</th>
                   <th className="px-4 py-2.5">Tipo</th>

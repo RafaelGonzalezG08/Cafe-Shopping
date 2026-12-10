@@ -84,7 +84,7 @@ function PedidosDestacados() {
   return (
     <Card className={`mb-6 p-5 ${hayAtrasados ? 'bg-brick-100/50 ring-1 ring-brick-500/25' : ''}`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wide text-ink">
+        <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
           {hayAtrasados ? (
             <AlertTriangle size={16} className="text-brick-600" />
           ) : (
@@ -208,7 +208,7 @@ export default function Dashboard() {
           </div>
 
           <Card className="mt-6 p-5">
-            <h2 className="mb-4 font-display text-sm font-bold uppercase tracking-wide text-muted">
+            <h2 className="mb-4 font-display text-base font-semibold text-ink">
               Gastos recientes
             </h2>
             {data.gastosRecientes.length === 0 ? (

@@ -254,7 +254,7 @@ function ClientDetailModal({ client, onClose }: { client: Client; onClose: () =>
         <div className="space-y-4 p-5">
           {pendingDebts.length > 0 && (
             <div>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Deudas pendientes</h3>
+              <h3 className="mb-2 text-[13px] font-medium text-muted">Deudas pendientes</h3>
               <div className="divide-y divide-porcelain-200 rounded-lg border border-porcelain-200">
                 {pendingDebts.map((d) => {
                   const saldo = Number(d.amountTotal ?? 0) - Number(d.amountPaid ?? 0);
@@ -289,7 +289,7 @@ function ClientDetailModal({ client, onClose }: { client: Client; onClose: () =>
           )}
 
           <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Historial de compras</h3>
+            <h3 className="mb-2 text-[13px] font-medium text-muted">Historial de compras</h3>
             {!client.sales || client.sales.length === 0 ? (
               <p className="text-sm text-muted">Sin compras registradas.</p>
             ) : (
@@ -408,7 +408,7 @@ function NewClientModal({
         <form onSubmit={handleSubmit} className="space-y-3">
           {(['nombre', 'telefono', 'email', 'direccion'] as const).map((field) => (
             <div key={field}>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+              <label className="mb-1 block text-[13px] font-medium text-muted">
                 {field}
                 {(field === 'nombre' || field === 'telefono') && ' *'}
               </label>

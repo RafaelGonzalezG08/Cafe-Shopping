@@ -46,7 +46,7 @@ export function AgregarDatos() {
 
       <div className="space-y-2">
         <div>
-          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+          <label className="mb-1 block text-[13px] font-medium text-muted">
             Base de datos (obligatorio)
           </label>
           <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-porcelain-300 px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:border-copper-400 hover:text-copper-600">
@@ -70,7 +70,7 @@ export function AgregarDatos() {
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+          <label className="mb-1 block text-[13px] font-medium text-muted">
             Fotos de los productos (opcional)
           </label>
           <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-porcelain-300 px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:border-copper-400 hover:text-copper-600">

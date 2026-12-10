@@ -242,7 +242,7 @@ export default function Settings() {
         >
           <div className="space-y-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+              <label className="mb-1 block text-[13px] font-medium text-muted">
                 Icono del negocio
               </label>
               <div className="flex items-center gap-3">
@@ -298,7 +298,7 @@ export default function Settings() {
 
             {esNube() && (
               <div className="border-t border-porcelain-200 pt-3">
-                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
+                <p className="mb-1 text-[13px] font-medium text-muted">
                   Accede desde el celular
                 </p>
                 <p className="break-all text-xs leading-relaxed text-muted">
@@ -309,7 +309,7 @@ export default function Settings() {
             )}
             {redLocal?.url && (
               <div className="border-t border-porcelain-200 pt-3">
-                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
+                <p className="mb-1 text-[13px] font-medium text-muted">
                   Accede desde el celular
                 </p>
                 <p className="text-xs leading-relaxed text-muted">
@@ -417,13 +417,13 @@ export default function Settings() {
           </div>
           <div className="mb-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
             <div className="rounded-lg bg-porcelain-100 p-2.5">
-              <p className="text-[10px] uppercase tracking-wide text-muted">Ultimo respaldo</p>
+              <p className="text-xs text-muted">Ultimo respaldo</p>
               <p className="font-medium text-ink">
                 {backups?.lastRun ? formatDateTime(backups.lastRun) : 'Aun no se ha ejecutado'}
               </p>
             </div>
             <div className="rounded-lg bg-porcelain-100 p-2.5">
-              <p className="text-[10px] uppercase tracking-wide text-muted">Frecuencia</p>
+              <p className="text-xs text-muted">Frecuencia</p>
               <p className="font-medium text-ink">
                 Cada {backups?.intervalDays ?? 3} dias &middot; se conservan {backups?.retentionDays ?? 30}{' '}
                 dias
@@ -584,7 +584,7 @@ function Field({
 }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">{label}</label>
+      <label className="mb-1 block text-[13px] font-medium text-muted">{label}</label>
       <input
         type={type}
         step={type === 'number' ? '0.01' : undefined}

@@ -148,7 +148,7 @@ export function ProductModal({
         </div>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">Foto</label>
+            <label className="mb-1 block text-[13px] font-medium text-muted">Foto</label>
             <div className="relative h-32 w-full overflow-hidden rounded-lg border border-dashed border-porcelain-300 bg-porcelain-100">
               <button
                 type="button"
@@ -222,7 +222,7 @@ export function ProductModal({
             </p>
           )}
           <div>
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">Nombre *</label>
+            <label className="mb-1 block text-[13px] font-medium text-muted">Nombre *</label>
             <input
               value={form.nombre}
               onChange={(e) => setForm((f) => ({ ...f, nombre: e.target.value }))}
@@ -232,7 +232,7 @@ export function ProductModal({
           </div>
           <div className="flex gap-3">
             <div className="flex-1">
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">Precio *</label>
+              <label className="mb-1 block text-[13px] font-medium text-muted">Precio *</label>
               <input
                 type="number"
                 min="0"
@@ -243,7 +243,7 @@ export function ProductModal({
               />
             </div>
             <div className="flex-1">
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">Stock</label>
+              <label className="mb-1 block text-[13px] font-medium text-muted">Stock</label>
               <input
                 type="number"
                 min="0"
@@ -254,7 +254,7 @@ export function ProductModal({
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+            <label className="mb-1 block text-[13px] font-medium text-muted">
               Costo de adquisicion
             </label>
             <input
@@ -271,7 +271,7 @@ export function ProductModal({
             </p>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">Material</label>
+            <label className="mb-1 block text-[13px] font-medium text-muted">Material</label>
             <div className="flex flex-wrap gap-1.5">
               {(Object.keys(MATERIAL_LABEL) as Material[]).map((m) => (
                 <button
@@ -294,7 +294,7 @@ export function ProductModal({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+            <label className="mb-1 block text-[13px] font-medium text-muted">
               Sizes / medidas
             </label>
             {form.tallas.length > 0 && (

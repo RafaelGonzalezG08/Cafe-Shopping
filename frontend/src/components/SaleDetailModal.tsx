@@ -100,10 +100,10 @@ export function SaleDetailModal({ saleId, onClose }: { saleId: string; onClose: 
             </div>
           </div>
 
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Cliente</p>
+          <p className="mb-1 text-[13px] font-medium text-muted">Cliente</p>
           <p className="mb-4 text-sm text-ink">{sale.client?.nombre ?? 'Consumidor final'}</p>
 
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Piezas seleccionadas</p>
+          <p className="mb-2 text-[13px] font-medium text-muted">Piezas seleccionadas</p>
           <div className="mb-4 divide-y divide-porcelain-200 rounded-lg border border-porcelain-200">
             {sale.items.map((item) => (
               <div key={item.id} className="flex items-center justify-between px-3 py-2 text-sm">
@@ -133,7 +133,7 @@ export function SaleDetailModal({ saleId, onClose }: { saleId: string; onClose: 
             </div>
           </div>
 
-          <p className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wide text-muted">Factura</p>
+          <p className="mb-2 mt-4 text-[13px] font-medium text-muted">Factura</p>
           <FacturaImagen saleId={sale.id} pngUrl={sale.invoice?.pngUrl} className="mx-auto max-h-96" />
         </div>
         </div>
@@ -194,7 +194,7 @@ function DeleteSaleModal({ sale, onClose, onDone }: { sale: Sale; onClose: () =>
 
         {piezasDevueltas.length > 0 && (
           <div className="mb-4">
-            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
+            <p className="mb-1.5 text-[13px] font-medium text-muted">
               Vuelven al inventario
             </p>
             <ul className="space-y-0.5 text-sm text-ink">
@@ -207,7 +207,7 @@ function DeleteSaleModal({ sale, onClose, onDone }: { sale: Sale; onClose: () =>
           </div>
         )}
 
-        <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+        <label className="mb-1 block text-[13px] font-medium text-muted">
           Clave de administrador
         </label>
         <input
@@ -343,7 +343,7 @@ function EditSaleModal({ sale, onClose, onDone }: { sale: Sale; onClose: () => v
         </div>
 
         <div className="space-y-2 p-5">
-          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">Cliente</label>
+          <label className="mb-1 block text-[13px] font-medium text-muted">Cliente</label>
           <div className="flex items-center gap-2 rounded-lg border border-porcelain-200 p-2.5">
             <UserRound size={16} className={cliente ? 'text-sage-600' : 'text-muted'} />
             <div className="min-w-0 flex-1">
@@ -413,7 +413,7 @@ function EditSaleModal({ sale, onClose, onDone }: { sale: Sale; onClose: () => v
             </p>
           )}
 
-          <p className="pt-2 text-xs font-semibold uppercase tracking-wide text-muted">Piezas</p>
+          <p className="pt-2 text-[13px] font-medium text-muted">Piezas</p>
           {lines.map((line, index) => (
             // El nombre va en su propia fila arriba: al lado de dos inputs de
             // numero (cantidad, precio) casi no le quedaba espacio y quedaba
@@ -422,7 +422,7 @@ function EditSaleModal({ sale, onClose, onDone }: { sale: Sale; onClose: () => v
               <p className="mb-2 text-sm text-ink">{line.descripcion}</p>
               <div className="flex items-center gap-2">
                 <div className="flex-1">
-                  <label className="mb-0.5 block text-[10px] font-semibold uppercase tracking-wide text-muted">
+                  <label className="mb-0.5 block text-xs font-medium text-muted">
                     Cantidad
                   </label>
                   <input
@@ -434,7 +434,7 @@ function EditSaleModal({ sale, onClose, onDone }: { sale: Sale; onClose: () => v
                   />
                 </div>
                 <div className="flex-1">
-                  <label className="mb-0.5 block text-[10px] font-semibold uppercase tracking-wide text-muted">
+                  <label className="mb-0.5 block text-xs font-medium text-muted">
                     Precio
                   </label>
                   <input
@@ -467,7 +467,7 @@ function EditSaleModal({ sale, onClose, onDone }: { sale: Sale; onClose: () => v
           </p>
 
           <div className="pt-2">
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+            <label className="mb-1 block text-[13px] font-medium text-muted">
               Clave de administrador
             </label>
             <input

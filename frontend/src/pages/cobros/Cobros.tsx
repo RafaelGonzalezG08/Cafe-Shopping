@@ -46,7 +46,7 @@ export default function Cobros() {
         action={
           totalPendiente > 0 ? (
             <div className="text-right">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">Total por cobrar</p>
+              <p className="text-[13px] font-medium text-muted">Total por cobrar</p>
               <p className="font-display text-xl font-bold text-brick-600">{formatMoney(totalPendiente)}</p>
             </div>
           ) : undefined
@@ -110,7 +110,7 @@ export default function Cobros() {
           {/* PC: tabla, sin cambios. */}
           <Card className="hidden overflow-hidden md:block">
           <table className="w-full text-sm">
-            <thead className="bg-porcelain-100 text-left text-xs uppercase tracking-wide text-muted">
+            <thead className="bg-porcelain-100 text-left text-xs font-medium text-muted">
               <tr>
                 <th className="px-4 py-2.5">Cliente</th>
                 <th className="px-4 py-2.5">Factura</th>

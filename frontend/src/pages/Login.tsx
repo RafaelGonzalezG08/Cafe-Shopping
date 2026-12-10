@@ -25,7 +25,7 @@ function Encabezado({ subtitulo }: { subtitulo: string }) {
   );
 }
 
-const ETIQUETA = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-muted';
+const ETIQUETA = 'mb-1 block text-[13px] font-medium text-muted';
 
 /**
  * Esta PC o la nube. Por defecto la nube (ver lib/servidor.ts); "Esta PC"

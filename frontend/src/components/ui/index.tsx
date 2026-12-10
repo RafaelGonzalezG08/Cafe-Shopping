@@ -245,7 +245,7 @@ export function ConfirmPasswordModal({
 
           {mensaje && <div className="mb-4 rounded-lg bg-brick-100 p-3 text-sm text-brick-700">{mensaje}</div>}
 
-          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+          <label className="mb-1 block text-[13px] font-medium text-muted">
             {etiquetaClave}
           </label>
           <input

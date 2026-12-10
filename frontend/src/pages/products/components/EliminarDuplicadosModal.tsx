@@ -25,7 +25,7 @@ export function EliminarDuplicadosModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
       <Card className="flex max-h-[85vh] w-full max-w-lg flex-col p-5">
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wide text-muted">
+          <h3 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
             <Trash2 size={16} /> Eliminar duplicados
           </h3>
           <button type="button" onClick={onCancel} className="rounded p-1 text-muted hover:bg-porcelain-100">

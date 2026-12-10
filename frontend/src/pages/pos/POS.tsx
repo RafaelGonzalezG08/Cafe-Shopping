@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { Minus, Plus, Search, Trash2, MessageCircle, Loader2, Receipt, X, Gem, Check, Package } from 'lucide-react';
+import { Minus, Plus, Search, Trash2, MessageCircle, Loader2, Receipt, X, Gem, Check, Package, ShoppingCart, ChevronUp } from 'lucide-react';
 import { apiUrl, urlConToken } from '../../lib/api';
 import { productsApi } from '../../api/products.api';
 import { settingsApi } from '../../api/settings.api';
@@ -54,6 +54,8 @@ export default function POS() {
   // trabajo a medias, y volver a la pantalla mostrando una factura vieja
   // haria pensar que la venta se acaba de hacer otra vez.
   const [completedSale, setCompletedSale] = useState<Sale | null>(null);
+  /** Solo celular: el carrito abierto como hoja inferior. */
+  const [carritoAbierto, setCarritoAbierto] = useState(false);
 
   const { data: products = [], isSuccess: productsLoaded } = useQuery<Product[]>({
     queryKey: ['products'],
@@ -169,6 +171,7 @@ export default function POS() {
 
   function resetSale() {
     setCart([]);
+    setCarritoAbierto(false);
     setSelectedClientId(undefined);
     setSelectedClient(null);
     setMetodoPago('EFECTIVO');
@@ -211,10 +214,11 @@ export default function POS() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px]">
-      {/* Catalogo. En celular va DESPUES del carrito (order-2): asi el carrito/cobro
-          queda arriba, sin tener que scrollear todo el catalogo para pagar. */}
-      <div className="order-2 lg:order-1">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
+      {/* Catalogo primero tambien en celular: es donde se trabaja. El cobro
+          queda a un toque en la barra resumen fija de abajo (ver mas abajo),
+          en vez de empujar el catalogo debajo de todo el carrito. */}
+      <div className="min-w-0">
         <div className="buscador mb-4">
           <Search size={16} className="shrink-0 text-muted" />
           <input
@@ -225,7 +229,10 @@ export default function POS() {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {/* auto-fill con un ancho minimo por tarjeta: con la barra lateral y el
+            carrito abiertos en una ventana mediana, 3 columnas fijas dejaban
+            tarjetas de ~60px con el precio cortado. Ahora entran las que caben. */}
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3">
           {pag.visibles.map((product) => {
             // Misma señal visual que el cliente seleccionado (verde + palomita):
             // si el producto ya esta en la factura, se nota aunque el cajero
@@ -236,14 +243,14 @@ export default function POS() {
             <button
               key={product.id}
               onClick={() => toggleProduct(product)}
-              className={`relative flex flex-col items-start overflow-hidden rounded-xl2 text-left transition-all ${
+              className={`relative flex min-w-0 flex-col items-start overflow-hidden rounded-xl text-left transition-colors ${
                 enCarrito
-                  ? 'bg-sage-100 shadow-neu-inset ring-1 ring-sage-500/40'
-                  : 'bg-porcelain-100 shadow-neu-sm hover:-translate-y-0.5 active:shadow-neu-pressed'
+                  ? 'bg-sage-100 ring-1 ring-sage-500/50'
+                  : 'bg-porcelain-100 shadow-neu-sm hover:shadow-neu-pressed active:bg-porcelain-200'
               }`}
             >
               {enCarrito && (
-                <span className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-full bg-sage-500 px-2 py-0.5 text-xs font-bold text-white shadow">
+                <span className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-full bg-sage-500 px-2 py-0.5 text-xs font-semibold text-sobre-acento">
                   <Check size={11} strokeWidth={3} />
                   {enCarrito.cantidad}
                 </span>
@@ -261,10 +268,14 @@ export default function POS() {
                   <Gem size={22} className="text-muted" />
                 )}
               </div>
-              <div className="p-3.5">
-                <span className="font-mono text-[10px] font-semibold text-copper-600">{product.sku}</span>
-                <p className="text-sm font-medium leading-snug text-ink">{product.nombre}</p>
-                <span className="mt-1.5 block font-display text-base font-bold tabular-nums text-copper-600">
+              <div className="w-full min-w-0 p-3">
+                <span className="block truncate text-xs text-muted">{product.sku}</span>
+                {/* 2 lineas como maximo: los nombres de joyas son largos y antes
+                    estiraban la tarjeta dejando la cuadricula dispareja. */}
+                <p className="line-clamp-2 text-sm font-medium leading-snug text-ink [overflow-wrap:anywhere]" title={product.nombre}>
+                  {product.nombre}
+                </p>
+                <span className="mt-1.5 block whitespace-nowrap font-display text-base font-semibold tabular-nums text-copper-700">
                   {formatMoney(product.precioUnitario)}
                 </span>
                 <span className="mt-0.5 block text-xs text-muted">Stock: {product.stock}</span>
@@ -276,7 +287,7 @@ export default function POS() {
         <Paginador p={pag} etiqueta="piezas" />
 
         <Card className="mt-4 p-4">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
+          <p className="mb-2 text-[13px] font-medium text-muted">
             Agregar item manual
           </p>
           <div className="flex flex-wrap gap-2">
@@ -301,13 +312,50 @@ export default function POS() {
             </Button>
           </div>
         </Card>
+
+        {/* Celular: resumen fijo al pie del catalogo con el total siempre a la
+            vista; abre el carrito completo como hoja inferior. sticky (no
+            fixed): se pega al borde de abajo del area que scrollea, justo
+            encima de la barra de navegacion. */}
+        <div className="sticky bottom-0 z-20 -mx-4 mt-4 border-t border-borde bg-porcelain-100 px-4 py-3 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setCarritoAbierto(true)}
+            className="flex w-full min-w-0 items-center gap-3 rounded-lg bg-copper-600 px-4 py-2.5 text-left text-sobre-acento"
+          >
+            <ShoppingCart size={18} className="shrink-0" />
+            <span className="min-w-0 flex-1 truncate text-sm font-medium">
+              {cart.length === 0 ? 'Carrito vacio' : `${cart.length} ${cart.length === 1 ? 'pieza' : 'piezas'}`}
+            </span>
+            <span className="shrink-0 whitespace-nowrap font-display text-base font-semibold tabular-nums">
+              {formatMoney(totals.total)}
+            </span>
+            <ChevronUp size={18} className="shrink-0" />
+          </button>
+        </div>
       </div>
 
-      {/* Carrito */}
-      <Card className="order-1 flex h-fit flex-col p-4 lg:order-2">
-        <h2 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-muted">
-          Carrito ({cart.length})
-        </h2>
+      {/* Carrito: columna fija a la derecha en PC; hoja inferior en celular. */}
+      <div
+        className={
+          carritoAbierto
+            ? 'fixed inset-0 z-50 flex items-end bg-espresso-950/50 lg:static lg:z-auto lg:block lg:bg-transparent'
+            : 'hidden lg:block'
+        }
+        onClick={(e) => e.target === e.currentTarget && setCarritoAbierto(false)}
+      >
+      <Card className="flex max-h-[88dvh] w-full flex-col overflow-y-auto rounded-b-none p-4 shadow-flotante lg:sticky lg:top-6 lg:max-h-[calc(100dvh-5rem)] lg:rounded-b-xl2 lg:shadow-neu">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="font-display text-base font-semibold text-ink">Carrito ({cart.length})</h2>
+          <button
+            type="button"
+            onClick={() => setCarritoAbierto(false)}
+            aria-label="Cerrar carrito"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-porcelain-200 lg:hidden"
+          >
+            <X size={18} />
+          </button>
+        </div>
 
         {cart.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted">Selecciona productos del catalogo</p>
@@ -319,14 +367,15 @@ export default function POS() {
                   <p className="truncate font-medium text-ink">{line.descripcion}</p>
                   <p className="text-xs text-muted tabular-nums">{formatMoney(line.precioUnitario)} c/u</p>
                 </div>
-                <button onClick={() => updateQty(line.key, -1)} className="rounded p-1 text-muted hover:bg-porcelain-200">
+                {/* 36px en celular (zona de toque), compactos en PC. */}
+                <button onClick={() => updateQty(line.key, -1)} aria-label="Quitar una" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-porcelain-200 lg:h-7 lg:w-7">
                   <Minus size={14} />
                 </button>
-                <span className="w-5 text-center tabular-nums">{line.cantidad}</span>
-                <button onClick={() => updateQty(line.key, 1)} className="rounded p-1 text-muted hover:bg-porcelain-200">
+                <span className="w-6 shrink-0 text-center tabular-nums">{line.cantidad}</span>
+                <button onClick={() => updateQty(line.key, 1)} aria-label="Agregar una" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-porcelain-200 lg:h-7 lg:w-7">
                   <Plus size={14} />
                 </button>
-                <button onClick={() => removeLine(line.key)} className="rounded p-1 text-brick-500 hover:bg-brick-100">
+                <button onClick={() => removeLine(line.key)} aria-label="Quitar del carrito" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-brick-500 hover:bg-brick-100 lg:h-7 lg:w-7">
                   <Trash2 size={14} />
                 </button>
               </div>
@@ -364,23 +413,23 @@ export default function POS() {
             <span>Impuestos ({Math.round(tasaImpuesto * 100)}%)</span>
             <span>{formatMoney(totals.impuestos)}</span>
           </div>
-          <div className="flex justify-between font-display text-lg font-bold text-copper-600">
+          <div className="flex justify-between gap-2 font-display text-lg font-semibold text-ink">
             <span>Total</span>
             <span>{formatMoney(totals.total)}</span>
           </div>
         </div>
 
         <div className="mb-3">
-          <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">Metodo de pago</p>
+          <p className="mb-1.5 text-[13px] font-medium text-muted">Metodo de pago</p>
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
             {METODOS.map((m) => (
               <button
                 key={m}
                 onClick={() => setMetodoPago(m)}
-                className={`rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors ${
+                className={`min-h-10 min-w-0 truncate rounded-lg border px-2 py-1.5 text-sm font-medium transition-colors lg:min-h-9 lg:text-xs ${
                   metodoPago === m
-                    ? 'border-copper-500 bg-copper-100 text-copper-700'
-                    : 'border-porcelain-300 text-muted hover:border-copper-400'
+                    ? 'border-copper-600 bg-copper-50 text-copper-700'
+                    : 'border-borde text-muted hover:bg-porcelain-200 hover:text-ink'
                 }`}
               >
                 {METODO_PAGO_LABEL[m]}
@@ -409,7 +458,7 @@ export default function POS() {
           )}
 
           {/* Pedido por entregar: la pieza no sale hoy con el cliente. */}
-          <div className={`mt-3 rounded-lg border p-3 ${esPedido ? 'border-copper-400 bg-copper-50' : 'border-porcelain-300'}`}>
+          <div className={`mt-3 rounded-lg border p-3 ${esPedido ? 'border-copper-600 bg-copper-50' : 'border-borde'}`}>
             <label className="flex cursor-pointer items-center gap-2.5">
               <input
                 type="checkbox"
@@ -424,7 +473,7 @@ export default function POS() {
             </label>
             {esPedido && (
               <div className="mt-2.5">
-                <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-muted">
+                <label className="mb-1 block text-xs font-medium text-muted">
                   Fecha de entrega
                 </label>
                 <input
@@ -450,6 +499,7 @@ export default function POS() {
           Cobrar {formatMoney(totals.total)}
         </Button>
       </Card>
+      </div>
     </div>
   );
 }

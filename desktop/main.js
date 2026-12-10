@@ -8,7 +8,7 @@
 //   5) Muestra la app en una ventana nativa.
 //   6) Copia los respaldos a OneDrive y busca actualizaciones, en segundo plano.
 
-const { app, BrowserWindow, dialog, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const nativo = require('./nativo');
 const { spawn, execFile } = require('child_process');
@@ -81,7 +81,7 @@ function createSplashWindow() {
     center: true,
     show: true,
     icon: path.join(__dirname, 'build', 'icon.png'),
-    webPreferences: { contextIsolation: true },
+    webPreferences: { contextIsolation: true, preload: path.join(__dirname, 'preload.js') },
   });
   splashWindow.loadFile(path.join(__dirname, 'splash.html'));
 }
@@ -204,11 +204,24 @@ function launchWhatsappAgent() {
   }
 }
 
-// Color de marca (copper-600 de frontend/src/index.css) y alto de la barra de
-// titulo. El alto tiene que coincidir con --alto-barra en index.css y con
-// ALTO_PX en BarraTitulo.tsx.
-const COLOR_BARRA_TITULO = '#c85f74';
+// Colores iniciales de la barra de titulo (tema claro: porcelain-side e ink de
+// frontend/src/index.css); al cargar, BarraTitulo.tsx manda los del tema real
+// por preload.js. El alto tiene que coincidir con --alto-barra en index.css y
+// con ALTO_PX en BarraTitulo.tsx.
+const COLOR_BARRA_TITULO = '#fbf7f8';
+const COLOR_SIMBOLOS_BARRA = '#2a2125';
 const ALTO_BARRA_TITULO = 36;
+const HEX = /^#[0-9a-f]{6}$/i;
+
+// Repinta los botones de Windows al cambiar de tema. Solo acepta colores
+// #RRGGBB: lo que llegue de la pagina no se pasa tal cual a Electron.
+ipcMain.on('barra-titulo:colores', (evento, colores) => {
+  const ventana = BrowserWindow.fromWebContents(evento.sender);
+  if (!ventana || process.platform !== 'win32') return;
+  const { fondo, simbolos } = colores || {};
+  if (!HEX.test(String(fondo)) || !HEX.test(String(simbolos))) return;
+  ventana.setTitleBarOverlay({ color: fondo, symbolColor: simbolos, height: ALTO_BARRA_TITULO });
+});
 
 /**
  * @param {string} url Direccion que sirve la interfaz. La devuelve
@@ -233,7 +246,7 @@ async function createMainWindow(url) {
     ...(process.platform === 'win32'
       ? {
           titleBarStyle: 'hidden',
-          titleBarOverlay: { color: COLOR_BARRA_TITULO, symbolColor: '#ffffff', height: ALTO_BARRA_TITULO },
+          titleBarOverlay: { color: COLOR_BARRA_TITULO, symbolColor: COLOR_SIMBOLOS_BARRA, height: ALTO_BARRA_TITULO },
         }
       : {}),
     webPreferences: { contextIsolation: true },

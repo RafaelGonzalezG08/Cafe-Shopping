@@ -40,7 +40,7 @@ export function CambiarClave() {
   return (
     <form onSubmit={enviar} className="space-y-3">
       <div>
-        <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+        <label className="mb-1 block text-[13px] font-medium text-muted">
           Clave actual
         </label>
         <input
@@ -51,7 +51,7 @@ export function CambiarClave() {
         />
       </div>
       <div>
-        <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+        <label className="mb-1 block text-[13px] font-medium text-muted">
           Clave nueva
         </label>
         <input
@@ -63,7 +63,7 @@ export function CambiarClave() {
         />
       </div>
       <div>
-        <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+        <label className="mb-1 block text-[13px] font-medium text-muted">
           Repetir la clave nueva
         </label>
         <input

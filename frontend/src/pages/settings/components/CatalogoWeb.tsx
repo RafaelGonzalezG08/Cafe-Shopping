@@ -91,7 +91,7 @@ export function CatalogoWeb({
 
       <div className="space-y-3">
         <div>
-          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+          <label className="mb-1 block text-[13px] font-medium text-muted">
             WhatsApp para pedidos *
           </label>
           <input
@@ -102,7 +102,7 @@ export function CatalogoWeb({
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+          <label className="mb-1 block text-[13px] font-medium text-muted">
             Frase del negocio
           </label>
           <input
@@ -114,7 +114,7 @@ export function CatalogoWeb({
         </div>
 
         <div className="border-t border-porcelain-200 pt-3">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
+          <p className="mb-2 text-[13px] font-medium text-muted">
             Pedidos web automaticos (opcional)
           </p>
           <p className="mb-2 text-xs text-muted">
@@ -123,7 +123,7 @@ export function CatalogoWeb({
           </p>
           <div className="space-y-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+              <label className="mb-1 block text-[13px] font-medium text-muted">
                 URL del relevo
               </label>
               <input
@@ -134,7 +134,7 @@ export function CatalogoWeb({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+              <label className="mb-1 block text-[13px] font-medium text-muted">
                 Clave secreta del relevo
               </label>
               <input
@@ -149,7 +149,7 @@ export function CatalogoWeb({
         </div>
 
         <div className="border-t border-porcelain-200 pt-3">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
+          <p className="mb-2 text-[13px] font-medium text-muted">
             Publicar el catalogo solo (opcional)
           </p>
           <p className="mb-2 text-xs leading-relaxed text-muted">
@@ -174,7 +174,7 @@ export function CatalogoWeb({
           </ol>
           <div className="space-y-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+              <label className="mb-1 block text-[13px] font-medium text-muted">
                 Token de API de Cloudflare
               </label>
               <input
@@ -187,7 +187,7 @@ export function CatalogoWeb({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+              <label className="mb-1 block text-[13px] font-medium text-muted">
                 Account ID de Cloudflare
               </label>
               <input
@@ -199,7 +199,7 @@ export function CatalogoWeb({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+              <label className="mb-1 block text-[13px] font-medium text-muted">
                 Nombre del proyecto de Pages
               </label>
               <input
@@ -214,7 +214,7 @@ export function CatalogoWeb({
         </div>
 
         <div className="border-t border-porcelain-200 pt-3">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
+          <p className="mb-2 text-[13px] font-medium text-muted">
             Punto de venta desde el catalogo (opcional)
           </p>
           <p className="text-xs leading-relaxed text-muted">

@@ -51,25 +51,25 @@ export default function Costs() {
 
       <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Card className="p-4">
-          <p className="text-xs font-medium uppercase text-muted">Ingresos</p>
+          <p className="text-xs font-medium text-muted">Ingresos</p>
           <p className="mt-1 font-display text-xl font-bold tabular-nums text-ink">
             {formatMoney(totales?.ingresos ?? 0)}
           </p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs font-medium uppercase text-muted">Costo</p>
+          <p className="text-xs font-medium text-muted">Costo</p>
           <p className="mt-1 font-display text-xl font-bold tabular-nums text-brick-500">
             {formatMoney(totales?.costo ?? 0)}
           </p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs font-medium uppercase text-muted">Utilidad</p>
+          <p className="text-xs font-medium text-muted">Utilidad</p>
           <p className="mt-1 font-display text-xl font-bold tabular-nums text-sage-600">
             {formatMoney(totales?.utilidad ?? 0)}
           </p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs font-medium uppercase text-muted">Margen</p>
+          <p className="text-xs font-medium text-muted">Margen</p>
           <p className="mt-1 font-display text-xl font-bold tabular-nums text-copper-600">
             {(totales?.margenPct ?? 0).toFixed(1)}%
           </p>
@@ -77,7 +77,7 @@ export default function Costs() {
       </div>
 
       <Card className="p-4">
-        <h2 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-muted">
+        <h2 className="mb-3 font-display text-base font-semibold text-ink">
           Margen por producto
         </h2>
         {isLoading ? (
@@ -131,7 +131,7 @@ export default function Costs() {
             <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-porcelain-200 text-xs uppercase text-muted">
+                <tr className="border-b border-porcelain-200 text-xs font-medium text-muted">
                   <th className="py-2 pr-3 font-semibold">Producto</th>
                   <th className="py-2 pr-3 font-semibold">Unidades</th>
                   <th className="py-2 pr-3 font-semibold">Ingresos</th>

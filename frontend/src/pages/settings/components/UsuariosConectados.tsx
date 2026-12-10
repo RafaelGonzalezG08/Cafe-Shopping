@@ -27,7 +27,7 @@ export function UsuariosConectados() {
 
   return (
     <div className="mb-4">
-      <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted">
+      <p className="mb-2 flex items-center gap-2 text-[13px] font-medium text-muted">
         <span className="h-2 w-2 rounded-full bg-sage-500" />
         Conectados ahora
       </p>
