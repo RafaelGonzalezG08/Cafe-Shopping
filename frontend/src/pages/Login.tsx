@@ -16,8 +16,8 @@ import { abiertaDesdeLaNube, elegirServidor, esNube, servidorActual, type Servid
 function Encabezado({ subtitulo }: { subtitulo: string }) {
   return (
     <div className="mb-8 flex flex-col items-center text-center">
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-copper-400 to-copper-600 shadow-neu-sm">
-        <Gem size={24} className="text-white" />
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-copper-600">
+        <Gem size={24} className="text-sobre-acento" />
       </div>
       <h1 className="font-display text-xl font-bold text-ink">Cafe Shopping</h1>
       <p className="mt-1 text-sm text-muted">{subtitulo}</p>
@@ -47,7 +47,7 @@ function SelectorServidor() {
         window.location.reload();
       }}
       className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-        s === actual ? 'bg-copper-500 text-white shadow-neu-sm' : 'text-muted hover:text-ink'
+        s === actual ? 'bg-porcelain-100 text-copper-700 shadow-neu-sm' : 'text-muted hover:text-ink'
       }`}
     >
       {texto}
@@ -83,7 +83,7 @@ export default function Login() {
 
   if (necesitaConfiguracion === null) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-porcelain-100">
+      <div className="flex min-h-dvh items-center justify-center bg-fondo">
         <Loader2 size={28} className="animate-spin text-muted" />
       </div>
     );
@@ -142,13 +142,13 @@ function IniciarSesion() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-porcelain-100 px-4">
+    <div className="flex min-h-dvh items-center justify-center bg-fondo px-4">
       <div className="w-full max-w-sm">
         <Encabezado
           subtitulo={recordado ? 'Escribe tu contraseña para continuar' : 'Inicia sesion para continuar'}
         />
 
-        <form onSubmit={handleSubmit} className="rounded-xl2 bg-porcelain-100 p-6 shadow-neu">
+        <form onSubmit={handleSubmit} className="rounded-xl2 bg-porcelain-100 p-6 shadow-ticket">
           {avisoCierre && (
             <p className="mb-4 rounded-lg bg-copper-100 px-3 py-2 text-xs text-copper-700">
               {avisoCierre} Escribe tu contraseña para seguir donde estabas.
@@ -285,11 +285,11 @@ function CrearAdministrador() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-porcelain-100 px-4 py-8">
+    <div className="flex min-h-dvh items-center justify-center bg-fondo px-4 py-8">
       <div className="w-full max-w-sm">
         <Encabezado subtitulo="Bienvenido. Crea tu usuario administrador para empezar." />
 
-        <form onSubmit={handleSubmit} className="rounded-xl2 bg-porcelain-100 p-6 shadow-neu">
+        <form onSubmit={handleSubmit} className="rounded-xl2 bg-porcelain-100 p-6 shadow-ticket">
           <label className={ETIQUETA}>Tu nombre</label>
           <input
             required

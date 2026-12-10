@@ -77,7 +77,7 @@ export function Layout() {
     : null;
 
   return (
-    <div className="flex h-dvh w-full flex-col overflow-hidden bg-porcelain-100">
+    <div className="flex h-dvh w-full flex-col overflow-hidden bg-fondo">
       {!conectado && (
         <div className="flex shrink-0 items-center justify-center gap-2 bg-brick-500 px-3 py-1.5 text-xs font-medium text-white">
           <WifiOff size={14} />
@@ -95,7 +95,7 @@ export function Layout() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-30 flex h-dvh w-72 shrink-0 flex-col bg-porcelain-side text-ink shadow-[8px_0_24px_-16px_rgba(20,10,16,0.35)] transition-transform duration-200 md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-30 flex h-dvh w-72 shrink-0 flex-col border-r border-borde bg-porcelain-side text-ink transition-transform duration-200 md:static md:translate-x-0 ${
           menuAbierto ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -103,15 +103,15 @@ export function Layout() {
           className="flex shrink-0 items-center gap-2.5 px-5 pb-5"
           style={{ paddingTop: 'max(1.25rem, env(safe-area-inset-top))' }}
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-copper-400 to-copper-600 shadow-neu-sm">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-copper-600">
             {logoSrc ? (
               <img src={logoSrc} alt="Logo" className="h-full w-full object-cover" />
             ) : (
-              <Gem size={18} strokeWidth={2.25} className="text-white" />
+              <Gem size={18} strokeWidth={2.25} className="text-sobre-acento" />
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-[15px] font-bold leading-none tracking-tight text-ink">
+            <p className="truncate font-display text-[15px] font-semibold leading-none tracking-tight text-ink">
               {profile?.nombre || 'Cafe Shopping'}
             </p>
             <p className="mt-1 font-lema text-[13px] italic leading-none text-copper-600">
@@ -135,15 +135,16 @@ export function Layout() {
               end={to === '/'}
               onClick={() => setMenuAbierto(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all ${
+                // Activo: tinte rosa con texto vino (6.3:1); el resto, gris legible con hover.
+                `flex min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                   isActive
-                    ? 'bg-porcelain-side text-copper-700 shadow-neu-inset'
-                    : 'text-muted hover:text-ink'
+                    ? 'bg-copper-50 text-copper-700'
+                    : 'text-muted hover:bg-porcelain-200 hover:text-ink'
                 }`
               }
             >
-              <Icon size={18} strokeWidth={2} />
-              {label}
+              <Icon size={18} strokeWidth={2} className="shrink-0" />
+              <span className="truncate">{label}</span>
             </NavLink>
           ))}
         </nav>
@@ -152,8 +153,8 @@ export function Layout() {
           className="mx-3 mt-2 shrink-0 border-t border-porcelain-300 px-0 pt-3"
           style={{ marginBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
         >
-          <div className="mb-2 flex items-center gap-2.5 rounded-xl bg-porcelain-side px-3 py-2 shadow-neu-inset">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-copper-400 to-copper-600 font-display text-xs font-bold text-white">
+          <div className="mb-2 flex items-center gap-2.5 rounded-lg bg-porcelain-200 px-3 py-2">
+            <div className="flex h-8 w-8 items-center justify-center shrink-0 rounded-full bg-copper-50 font-display text-xs font-semibold text-copper-700">
               {user?.nombre?.slice(0, 2).toUpperCase()}
             </div>
             <div className="min-w-0">
@@ -164,7 +165,7 @@ export function Layout() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setConfirmandoSalir(true)}
-              className="flex flex-1 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-muted transition-all hover:text-brick-600 active:shadow-neu-pressed"
+              className="flex flex-1 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-brick-100 hover:text-brick-600"
             >
               <LogOut size={17} strokeWidth={2} />
               Cerrar sesion
@@ -173,7 +174,7 @@ export function Layout() {
               onClick={alternar}
               title={esOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
               aria-label={esOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-              className="flex shrink-0 items-center justify-center rounded-xl p-2.5 text-muted shadow-neu-sm transition-all hover:text-ink active:shadow-neu-pressed"
+              className="flex shrink-0 items-center justify-center rounded-lg p-2.5 text-muted shadow-neu-sm transition-colors hover:bg-porcelain-200 hover:text-ink"
             >
               {esOscuro ? <Sun size={18} strokeWidth={2} /> : <Moon size={18} strokeWidth={2} />}
             </button>
@@ -183,10 +184,10 @@ export function Layout() {
                 title="Configuracion"
                 onClick={() => setMenuAbierto(false)}
                 className={({ isActive }) =>
-                  `flex shrink-0 items-center justify-center rounded-xl p-2.5 transition-all ${
+                  `flex shrink-0 items-center justify-center rounded-lg p-2.5 transition-colors ${
                     isActive
-                      ? 'text-copper-700 shadow-neu-inset'
-                      : 'text-muted hover:text-ink shadow-neu-sm active:shadow-neu-pressed'
+                      ? 'bg-copper-50 text-copper-700'
+                      : 'text-muted shadow-neu-sm hover:bg-porcelain-200 hover:text-ink'
                   }`
                 }
               >
@@ -203,10 +204,10 @@ export function Layout() {
               recorta la barra de scroll a las esquinas redondeadas cuando
               overflow y border-radius estan en el mismo elemento -- se veia
               un pedacito de barra recta saliendose de la curva. */}
-          <Card className="max-h-[90vh] w-full max-w-sm overflow-hidden">
+          <Card className="max-h-[90vh] w-full max-w-sm overflow-hidden shadow-flotante">
             <div className="max-h-[90vh] overflow-y-auto p-5">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="font-display font-bold text-ink">Cerrar sesion</h2>
+                <h2 className="font-display font-semibold text-ink">Cerrar sesion</h2>
                 <button
                   onClick={() => setConfirmandoSalir(false)}
                   className="rounded p-1 text-muted hover:bg-porcelain-200"
@@ -236,17 +237,17 @@ export function Layout() {
           // "seleccionado" en tarjetas, barras de seleccion multiple...). Con
           // z-10 empataba con esas y, al hacer scroll, la insignia terminaba
           // pintandose ENCIMA de esta barra en vez de quedar tapada por ella.
-          className="sticky top-0 z-40 flex items-center gap-3 border-b border-porcelain-200 bg-porcelain-100 px-4 pb-3 md:hidden"
+          className="sticky top-0 z-40 flex items-center gap-3 border-b border-borde bg-porcelain-100 px-4 pb-3 md:hidden"
           style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
         >
           <button
             onClick={() => setMenuAbierto(true)}
             aria-label="Abrir menu"
-            className="shrink-0 rounded-lg p-2 text-ink shadow-neu-sm active:shadow-neu-pressed"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink shadow-neu-sm active:bg-porcelain-200"
           >
             <Menu size={20} />
           </button>
-          <p className="truncate font-display text-sm font-bold text-ink">
+          <p className="min-w-0 truncate font-display text-sm font-semibold text-ink">
             {profile?.nombre || 'Cafe Shopping'}
           </p>
         </div>

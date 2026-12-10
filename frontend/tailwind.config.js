@@ -23,9 +23,13 @@ export default {
           800: c('espresso-800'),
           700: c('espresso-700'),
         },
-        // Fondo neumorfico: el MISMO tono para pagina y tarjetas; el relieve lo
-        // hacen las sombras (shadow-neu / shadow-neu-inset), no los bordes.
-        // 50 = "papel" blanco real (facturas). side = barra lateral (tono aparte).
+        // Capas planas (ver index.css): fondo de pagina -> superficie -> campo.
+        fondo: c('fondo'),
+        borde: { DEFAULT: c('borde'), fuerte: c('borde-fuerte') },
+        // Texto sobre el boton rosa: blanco en claro, oscuro en modo oscuro.
+        'sobre-acento': c('sobre-acento'),
+        // 50 = papel blanco real (facturas), 100 = superficie (tarjetas),
+        // 200 = campo / hover, 300 = borde, side = barra lateral.
         porcelain: {
           50: c('porcelain-50'),
           100: c('porcelain-100'),
@@ -68,12 +72,16 @@ export default {
         ink: c('ink'),
         muted: c('muted'),
       },
+      // Los nombres "neu" vienen del estilo con relieve; hoy son un borde de
+      // 1px dibujado con sombra (no cambia medidas, asi ninguna pantalla se
+      // mueve) y una sombra suave solo para lo que flota.
       boxShadow: {
-        neu: '6px 6px 14px rgb(var(--neu-lo)), -6px -6px 14px rgb(var(--neu-hi))',
-        'neu-sm': '4px 4px 10px rgb(var(--neu-lo)), -4px -4px 10px rgb(var(--neu-hi))',
-        'neu-inset': 'inset 3px 3px 7px rgb(var(--neu-lo)), inset -3px -3px 7px rgb(var(--neu-hi))',
-        'neu-pressed': 'inset 2px 2px 5px rgb(var(--neu-lo)), inset -2px -2px 5px rgb(var(--neu-hi))',
-        ticket: '5px 5px 12px rgb(var(--neu-lo)), -5px -5px 12px rgb(var(--neu-hi))',
+        neu: '0 0 0 1px rgb(var(--c-borde)), 0 1px 2px rgb(var(--sombra) / 0.05)',
+        'neu-sm': '0 0 0 1px rgb(var(--c-borde))',
+        'neu-inset': 'inset 0 0 0 1px rgb(var(--c-borde))',
+        'neu-pressed': 'inset 0 0 0 1px rgb(var(--c-borde-fuerte))',
+        ticket: '0 0 0 1px rgb(var(--c-borde)), 0 2px 8px rgb(var(--sombra) / 0.08)',
+        flotante: '0 0 0 1px rgb(var(--c-borde)), 0 12px 32px rgb(var(--sombra) / 0.16), 0 2px 6px rgb(var(--sombra) / 0.08)',
       },
       borderRadius: {
         xl2: '1.25rem',

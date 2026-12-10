@@ -7,93 +7,105 @@
  * Tailwind: bg-copper-500/20, etc.). El tema claro vive en :root; el oscuro
  * solo redefine lo que cambia bajo .dark (que pone/quita useTheme.ts).
  *
- * El modo oscuro es un ROSA PROFUNDO, no un negro: fondo ciruela-rosado
- * calido (#3A2B2D) con el rosa #ba7b7c de fondo en el texto secundario. La
- * barra lateral usa un tono aparte (--c-porcelain-side) para separarse del
- * area principal sin bordes.
+ * Estilo PLANO y ergonomico (2026-12, reemplaza al neumorfismo): el relieve
+ * con doble sombra fundia tarjetas y fondo en el mismo tono y dejaba el texto
+ * secundario en 2.96:1. Ahora hay capas: fondo -> superficie (tarjetas) ->
+ * campo, separadas por un borde de 1px. Contrastes medidos (WCAG AA 4.5:1):
+ * texto 15.3, secundario 6.25, boton rosa con texto blanco 4.99; en oscuro
+ * 13.6 / 7.29 / 7.65 (el boton lleva texto OSCURO, ver --c-sobre-acento).
+ *
+ * Los nombres viejos se conservan para no tocar cada pantalla:
+ *   porcelain-100 = superficie (tarjetas, paneles)   porcelain-200 = campo / hover
+ *   porcelain-300 = borde                           porcelain-side = barra lateral
+ *   copper = acento rosa (600 = boton y texto de enlace, 50-200 = tintes)
  */
 :root {
+  --c-fondo: 247 243 244;            /* #F7F3F4 pagina: neutro calido, no blanco puro */
+  --c-borde: 221 209 213;            /* #DDD1D5 */
+  --c-borde-fuerte: 201 186 191;     /* hover / campo enfocado sin acento */
+  --c-sobre-acento: 255 255 255;     /* texto sobre el boton rosa */
+  --sombra: 60 30 40;                /* tinte de la unica sombra (lo que flota) */
+
   --c-espresso-950: 23 11 18;
   --c-espresso-900: 34 16 26;
   --c-espresso-800: 52 23 42;
   --c-espresso-700: 74 36 56;
 
-  --c-porcelain-50: 255 255 255;
-  --c-porcelain-100: 243 232 235;
-  --c-porcelain-200: 234 220 224;
-  --c-porcelain-300: 224 205 211;
-  --c-porcelain-side: 229 213 218; /* barra lateral: un punto menos clara que las paginas */
+  --c-porcelain-50: 255 255 255;     /* papel real (facturas) */
+  --c-porcelain-100: 255 252 252;    /* #FFFCFC superficie */
+  --c-porcelain-200: 243 236 238;    /* #F3ECEE campo / hover */
+  --c-porcelain-300: 221 209 213;    /* #DDD1D5 borde */
+  --c-porcelain-side: 251 247 248;   /* barra lateral */
 
-  --c-copper-50: 255 236 239;
-  --c-copper-100: 255 205 212;
-  --c-copper-200: 253 180 191;
-  --c-copper-300: 249 154 170;
-  --c-copper-400: 241 136 155;
-  --c-copper-500: 229 125 144;
-  --c-copper-600: 200 95 116;
-  --c-copper-700: 166 72 92;
+  --c-copper-50: 250 235 238;        /* #FAEBEE tinte de seleccion */
+  --c-copper-100: 246 217 223;
+  --c-copper-200: 240 191 201;
+  --c-copper-300: 231 161 176;
+  --c-copper-400: 221 133 152;
+  --c-copper-500: 201 101 123;
+  --c-copper-600: 178 79 103;        /* #B24F67 boton principal / enlace */
+  --c-copper-700: 142 58 79;         /* #8E3A4F texto sobre tinte */
 
-  --c-sage-100: 210 236 221;
-  --c-sage-500: 14 138 95;
-  --c-sage-600: 10 107 73;
-  --c-sage-700: 7 81 54;
+  --c-sage-100: 228 241 234;
+  --c-sage-500: 46 115 86;
+  --c-sage-600: 38 98 73;
+  --c-sage-700: 29 79 58;
 
-  --c-brick-100: 243 216 220;
-  --c-brick-500: 163 35 71;
-  --c-brick-600: 132 28 58;
-  --c-brick-700: 99 21 44;
+  --c-brick-100: 248 228 232;
+  --c-brick-500: 163 48 75;
+  --c-brick-600: 138 38 62;
+  --c-brick-700: 110 30 50;
 
-  --c-rose-100: 248 220 230;
-  --c-rose-400: 222 132 164;
-  --c-rose-500: 193 92 132;
-  --c-rose-600: 156 68 104;
+  --c-rose-100: 248 226 234;
+  --c-rose-400: 214 128 160;
+  --c-rose-500: 176 82 120;
+  --c-rose-600: 140 62 96;
 
-  --c-ink: 51 35 42;
-  --c-muted: 154 130 138;
-
-  /* Relieve neumorfico: sombra (abajo-derecha) y luz (arriba-izquierda). */
-  --neu-lo: 216 196 203;
-  --neu-hi: 255 255 255;
+  --c-ink: 42 33 37;                 /* #2A2125 */
+  --c-muted: 107 91 97;              /* #6B5B61 */
 
   color-scheme: light;
 }
 
 .dark {
-  --c-porcelain-50: 255 255 255; /* "papel" real (facturas) sigue blanco */
-  /* Fondo de las paginas: ciruela-rosado bien claro (no un negro). La barra
-     lateral va varios tonos por debajo para separarse sin bordes. */
-  --c-porcelain-100: 99 80 87;
-  --c-porcelain-200: 114 93 100;
-  --c-porcelain-300: 132 110 117;
-  --c-porcelain-side: 80 63 69;
+  --c-fondo: 27 22 24;               /* #1B1618 oscuro de verdad, calido */
+  --c-borde: 59 50 54;               /* #3B3236 */
+  --c-borde-fuerte: 82 70 75;
+  --c-sobre-acento: 27 22 24;        /* el rosa claro necesita texto oscuro (7.65:1) */
+  --sombra: 0 0 0;
 
-  --c-copper-50: 118 88 96;
-  --c-copper-100: 130 98 107;
-  --c-copper-600: 240 168 180;
+  --c-porcelain-50: 255 255 255;     /* papel real (facturas) sigue blanco */
+  --c-porcelain-100: 36 30 33;       /* #241E21 superficie */
+  --c-porcelain-200: 45 38 41;       /* #2D2629 campo / hover */
+  --c-porcelain-300: 59 50 54;       /* borde */
+  --c-porcelain-side: 32 26 29;
+
+  --c-copper-50: 58 36 41;
+  --c-copper-100: 74 44 51;
+  --c-copper-200: 94 55 64;
+  --c-copper-300: 122 69 82;
+  --c-copper-400: 184 106 125;
+  --c-copper-500: 214 128 145;
+  --c-copper-600: 232 145 159;       /* #E8919F boton (texto oscuro) / enlace */
   --c-copper-700: 244 188 198;
 
-  /* Verde "conectado / pagado" para el fondo oscuro: apagado (poco teal, no
-     choca con el ciruela) y con texto claro legible. sage-700 hay que
-     definirlo aqui SI o SI: sin esto quedaba verde-oscuro sobre verde-oscuro
-     y no se leia (chip "WhatsApp conectado", insignia "OneDrive"). */
-  --c-sage-100: 66 84 76;
-  --c-sage-500: 31 162 113;
-  --c-sage-600: 128 202 172;
-  --c-sage-700: 160 216 190;
+  --c-sage-100: 31 58 46;
+  --c-sage-500: 74 170 128;
+  --c-sage-600: 140 206 175;
+  --c-sage-700: 159 214 188;
 
-  --c-brick-100: 92 60 74;
-  --c-brick-500: 208 92 118;
-  --c-brick-600: 238 158 172;
-  --c-brick-700: 243 182 192;
+  --c-brick-100: 66 32 42;
+  --c-brick-500: 222 112 136;
+  --c-brick-600: 241 167 182;
+  --c-brick-700: 246 190 201;
 
-  --c-rose-100: 92 64 78;
-  --c-rose-600: 228 172 196;
+  --c-rose-100: 64 38 52;
+  --c-rose-400: 200 120 152;
+  --c-rose-500: 222 146 176;
+  --c-rose-600: 236 178 202;
 
-  --c-ink: 246 237 239;
-  --c-muted: 220 189 193; /* familia #ba7b7c, aclarado para el fondo mas claro */
-
-  --neu-lo: 76 60 66;
-  --neu-hi: 124 102 110;
+  --c-ink: 240 232 235;              /* #F0E8EB */
+  --c-muted: 185 169 175;            /* #B9A9AF */
 
   color-scheme: dark;
 }
@@ -126,7 +138,7 @@ html.con-barra-titulo body {
 }
 
 body {
-  @apply bg-porcelain-100 text-ink antialiased select-none;
+  @apply bg-fondo text-ink antialiased select-none;
   font-feature-settings: 'tnum' on, 'lnum' on;
 }
 
@@ -145,8 +157,9 @@ select {
 }
 
 /*
- * Neumorfismo: los campos van "hundidos" en el fondo (sombra interior) en vez
- * de llevar borde. Se aplica de forma global aqui para no tocar cada pantalla.
+ * Campos de texto: superficie con borde de 1px (dibujado con box-shadow para
+ * no cambiar medidas) y anillo rosa al enfocar. Global para no tocar cada
+ * pantalla.
  */
 @layer base {
   /* :where() mantiene la especificidad en 0,0,1 (solo "input"), para que
@@ -155,7 +168,7 @@ select {
   input:where(:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file'])),
   textarea {
     @apply rounded-lg bg-porcelain-100 text-ink;
-    box-shadow: inset 2px 2px 5px rgb(var(--neu-lo)), inset -2px -2px 5px rgb(var(--neu-hi));
+    box-shadow: inset 0 0 0 1px rgb(var(--c-borde));
   }
   /*
    * Un input/textarea es de los pocos elementos HTML que NO respeta el ancho
@@ -174,15 +187,18 @@ select {
   input:where(:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file'])):focus,
   textarea:focus {
     outline: none;
-    box-shadow: inset 2px 2px 5px rgb(var(--neu-lo)), inset -2px -2px 5px rgb(var(--neu-hi)),
-      0 0 0 2px rgb(var(--c-copper-500) / 0.5);
+    box-shadow: inset 0 0 0 1px rgb(var(--c-copper-600)), 0 0 0 3px rgb(var(--c-copper-600) / 0.18);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(var(--c-muted) / 0.85);
   }
 }
 
 /*
  * Reglas SIN @layer: ganan a cualquier utilidad de Tailwind sin usar
  * !important. Varias pantallas todavia traen "border border-porcelain-300" en
- * sus inputs; con el relieve interior de arriba eso creaba un doble marco.
+ * sus inputs; con el borde dibujado arriba eso creaba un doble marco.
  */
 input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
 textarea {
@@ -206,13 +222,13 @@ textarea {
 }
 
 @layer components {
-  /* Superficie elevada (tarjetas, paneles). Mismo tono que el fondo. */
+  /* Superficie (tarjetas, paneles): un tono sobre el fondo + borde fino. */
   .neu {
     @apply rounded-xl2 bg-porcelain-100 shadow-neu;
   }
-  /* Superficie hundida (campos, resaltados internos, nav activo). */
+  /* Zona interna (campos, resaltados): un tono por debajo de la superficie. */
   .neu-inset {
-    @apply rounded-lg bg-porcelain-100 shadow-neu-inset;
+    @apply rounded-lg bg-porcelain-200 shadow-neu-inset;
   }
   /* Barra de busqueda: un solo campo HUNDIDO (mismo relieve que el Select
      "Todas las categorias"). La lupa y el input van DENTRO del mismo hueco;
@@ -220,22 +236,20 @@ textarea {
      para que no haya doble relieve. */
   .buscador {
     @apply flex items-center gap-2 rounded-lg bg-porcelain-100 px-3 py-2.5 text-sm text-muted transition-shadow;
-    box-shadow: inset 3px 3px 7px rgb(var(--neu-lo)), inset -3px -3px 7px rgb(var(--neu-hi));
+    box-shadow: inset 0 0 0 1px rgb(var(--c-borde));
   }
   .buscador input {
     @apply min-w-0 flex-1 text-ink outline-none placeholder:text-muted;
   }
   .buscador:focus-within {
-    box-shadow: inset 2px 2px 5px rgb(var(--neu-lo)), inset -2px -2px 5px rgb(var(--neu-hi)),
-      0 0 0 2px rgb(var(--c-copper-500) / 0.4);
+    box-shadow: inset 0 0 0 1px rgb(var(--c-copper-600)), 0 0 0 3px rgb(var(--c-copper-600) / 0.18);
   }
-  /* Boton neumorfico: relieve en reposo, se hunde al presionar. */
+  /* Boton secundario: superficie con borde; al pasar el mouse, un tono mas. */
   .neu-btn {
-    @apply bg-porcelain-100 text-ink shadow-neu-sm transition-all;
+    @apply bg-porcelain-100 text-ink shadow-neu-sm transition-colors hover:bg-porcelain-200;
   }
   .neu-btn:active {
     @apply shadow-neu-pressed;
-    transform: translateY(1px);
   }
 }
 

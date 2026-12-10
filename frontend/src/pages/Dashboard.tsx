@@ -35,19 +35,26 @@ function KpiCard({
     brick: 'bg-brick-100 text-brick-600',
     sage: 'bg-sage-100 text-sage-600',
     rose: 'bg-rose-100 text-rose-600',
-    amber: 'bg-amber-100 text-amber-700',
+    // Antes amarillo de Tailwind: era lo mas brillante de la pantalla. La
+    // deuda usa el vino de alertas, igual que en Cobros.
+    amber: 'bg-brick-100 text-brick-600',
   }[tone];
 
   return (
-    <Card className="p-5">
-      <div className={`mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl shadow-neu-sm ${toneStyles}`}>
+    // [container-type:inline-size]: el monto se ajusta al ANCHO DE LA TARJETA
+    // (cqi), no de la ventana. Con 4 columnas, "$13,688.00" a 24px fijos se
+    // salia de la tarjeta; ahora baja hasta ~17px y nunca se parte.
+    <Card className="min-w-0 p-5 [container-type:inline-size]">
+      <div className={`mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg ${toneStyles}`}>
         <Icon size={18} />
       </div>
       {/* tracking-[0.14em] (mas ancho que el "widest" de Tailwind) hacia que
           etiquetas de 2 palabras como "Transacciones hoy" llegaran casi al
           borde del panel en celular, donde el contenido tiene poco ancho. */}
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</p>
-      <p className="mt-1 font-display text-2xl font-bold tabular-nums text-ink">{value}</p>
+      <p className="text-xs font-medium text-muted">{label}</p>
+      <p className="mt-1 whitespace-nowrap font-display text-[clamp(1.05rem,12.5cqi,1.5rem)] font-semibold tabular-nums text-ink">
+        {value}
+      </p>
       {hint && <p className="mt-0.5 text-[11px] text-muted">{hint}</p>}
     </Card>
   );
