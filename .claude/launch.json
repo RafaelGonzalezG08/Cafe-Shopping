@@ -18,7 +18,9 @@
     {
       "name": "catalogo-preview",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/preview-server.js"],
+      "runtimeArgs": [
+        "scripts/preview-server.js"
+      ],
       "cwd": "${workspaceFolder}/backend",
       "port": 4180,
       "autoPort": false
@@ -26,8 +28,28 @@
     {
       "name": "PersonalFinance.WebHost",
       "runtimeExecutable": "dotnet",
-      "runtimeArgs": ["run", "--project", "C:/Users/ykaru/source/PersonalFinance/src/PersonalFinance.WebHost", "--urls", "http://localhost:5201"],
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "C:/Users/ykaru/source/PersonalFinance/src/PersonalFinance.WebHost",
+        "--urls",
+        "http://localhost:5201"
+      ],
       "port": 5201,
+      "autoPort": false
+    },
+    {
+      "name": "nube-local",
+      "runtimeExecutable": "${workspaceFolder}/.claude/run-nube-local.cmd",
+      "runtimeArgs": [],
+      "port": 8787,
+      "autoPort": false
+    },
+    {
+      "name": "frontend-nube-local",
+      "runtimeExecutable": "${workspaceFolder}/.claude/run-frontend-nube-local.cmd",
+      "runtimeArgs": [],
+      "port": 5174,
       "autoPort": false
     }
   ]

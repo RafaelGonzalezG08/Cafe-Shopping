@@ -34,6 +34,7 @@ import { formatDateTime } from '../../lib/format';
 import { useAuthStore } from '../../store/auth.store';
 import type { BusinessProfile } from '../../types';
 import { CatalogoWeb } from './components/CatalogoWeb';
+import { PortadasCategorias } from './components/PortadasCategorias';
 import { AgregarDatos } from './components/AgregarDatos';
 import { CambiarClave } from './components/CambiarClave';
 import { NewUserForm } from './components/NewUserForm';
@@ -392,6 +393,13 @@ export default function Settings() {
             onGuardar={() => updateProfile.mutate()}
             guardando={updateProfile.isPending}
           />
+          <div className="mt-5 border-t border-borde pt-4">
+            <p className="mb-1 text-sm font-semibold text-ink">Portadas de categorias</p>
+            <p className="mb-3 text-xs text-muted">
+              La foto de cada tarjeta de "Compra por categoria" en el catalogo. Se recorta sola a 4:3.
+            </p>
+            <PortadasCategorias />
+          </div>
         </Seccion>
 
         {/* Respaldos y traer datos de otra PC solo tienen sentido con la base en esta PC.

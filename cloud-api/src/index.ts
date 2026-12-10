@@ -72,8 +72,12 @@ app.get('/uploads/*', async (c) => {
   return new Response(objeto.body, { headers });
 });
 
-/** Debe coincidir con wrangler.jsonc -> triggers.crons. */
-export const CRON_DIARIO = '0 5 * * *';
+/**
+ * Debe coincidir con wrangler.jsonc -> triggers.crons. SIN export: el runtime
+ * trata cada export del modulo principal como un punto de entrada del Worker y
+ * rechaza un texto ("Incorrect type for map entry 'CRON_DIARIO'").
+ */
+const CRON_DIARIO = '0 5 * * *';
 
 /**
  * Tareas programadas (Cron Triggers, ver wrangler.jsonc). Reemplazan los
