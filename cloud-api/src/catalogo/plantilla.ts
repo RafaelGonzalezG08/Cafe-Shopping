@@ -436,10 +436,25 @@ export function generarHtml(datos: DatosCatalogo): string {
   .fila-vista{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.75rem}
   .titulo-vista{min-width:0;font-size:clamp(1.4rem,3.4vw,2rem);font-weight:400;line-height:1.15;
     overflow-wrap:anywhere}
-  .ordenar{display:flex;align-items:center;gap:.5rem;font-size:.86rem;color:var(--suave)}
-  .ordenar select{padding:.5rem .85rem;border-radius:999px;border:1px solid var(--linea);
-    background:rgba(255,255,255,.08);color:var(--tinta);font:inherit;font-size:.86rem;cursor:pointer}
-  .ordenar select option{color:#1B1315}
+  /* Menu propio: el <select> nativo abria la lista blanca con azul de Windows,
+     que no pegaba con el catalogo oscuro. */
+  .ordenar{position:relative;display:flex;align-items:center;gap:.5rem;font-size:.86rem;color:var(--suave)}
+  .ordenar-btn{display:inline-flex;align-items:center;gap:.45rem;min-height:2.4rem;padding:.45rem .95rem;
+    border-radius:999px;border:1px solid var(--linea);background:rgba(255,255,255,.08);color:var(--tinta);
+    font:inherit;font-size:.86rem;cursor:pointer}
+  .ordenar-btn:hover{border-color:rgba(255,255,255,.3)}
+  .ordenar-btn:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+  .ordenar-btn svg{width:14px;height:14px;transition:transform .15s}
+  .ordenar-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .ordenar-menu{position:absolute;right:0;top:calc(100% + .4rem);z-index:30;min-width:13rem;margin:0;
+    padding:.35rem;list-style:none;border-radius:14px;border:1px solid var(--linea);background:#2A1E21;
+    box-shadow:0 14px 34px rgba(0,0,0,.45)}
+  .ordenar-menu[hidden]{display:none}
+  .ordenar-menu li{display:flex;align-items:center;justify-content:space-between;gap:.75rem;
+    padding:.6rem .75rem;border-radius:10px;color:var(--tinta);cursor:pointer;white-space:nowrap}
+  .ordenar-menu li:hover,.ordenar-menu li.activa{background:rgba(255,255,255,.08)}
+  .ordenar-menu li[aria-selected="true"]{color:var(--rose-soft)}
+  .ordenar-menu li[aria-selected="true"]::after{content:'✓';font-size:.85rem}
   .activos{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.8rem}
   .activos:empty{display:none}
   .chip-activo{display:inline-flex;align-items:center;gap:.35rem;max-width:100%;padding:.38rem .8rem;
@@ -541,13 +556,16 @@ export function generarHtml(datos: DatosCatalogo): string {
     <nav class="migas" id="migas" aria-label="Estas aqui"></nav>
     <div class="fila-vista">
       <h2 class="titulo-vista" id="tituloVista">Todas las piezas</h2>
-      <label class="ordenar">Ordenar
-        <select id="ordenar">
-          <option value="nombre">Nombre</option>
-          <option value="precio-asc">Precio: menor a mayor</option>
-          <option value="precio-desc">Precio: mayor a menor</option>
-        </select>
-      </label>
+      <div class="ordenar"><span id="ordenarEtq">Ordenar</span>
+        <button type="button" class="ordenar-btn" id="ordenar" aria-haspopup="listbox" aria-expanded="false"
+          aria-labelledby="ordenarEtq ordenar"><span id="ordenarTexto">Nombre</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <ul class="ordenar-menu" id="ordenarMenu" role="listbox" aria-labelledby="ordenarEtq" hidden>
+          <li role="option" data-valor="nombre" aria-selected="true">Nombre</li>
+          <li role="option" data-valor="precio-asc" aria-selected="false">Precio: menor a mayor</li>
+          <li role="option" data-valor="precio-desc" aria-selected="false">Precio: mayor a menor</li>
+        </ul>
+      </div>
     </div>
     <div class="activos" id="activos"></div>
     <p class="contador" id="contador"></p>
@@ -1047,11 +1065,50 @@ document.getElementById('borrarBusqueda').onclick = () => {
   input.focus();
   if (filtros.texto) ir('#/');
 };
-document.getElementById('ordenar').onchange = (e) => {
-  filtros.orden = e.target.value;
-  mostrando = POR_PAGINA;
-  pintar(true);
-};
+(function () {
+  const btn = document.getElementById('ordenar');
+  const menu = document.getElementById('ordenarMenu');
+  const opciones = Array.from(menu.querySelectorAll('li'));
+  let foco = 0;
+  const marcarFoco = (i) => {
+    foco = (i + opciones.length) % opciones.length;
+    opciones.forEach((o, j) => o.classList.toggle('activa', j === foco));
+  };
+  const abrir = () => {
+    menu.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    marcarFoco(Math.max(0, opciones.findIndex((o) => o.dataset.valor === filtros.orden)));
+  };
+  const cerrar = () => {
+    menu.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+  };
+  const elegir = (o) => {
+    opciones.forEach((x) => x.setAttribute('aria-selected', String(x === o)));
+    document.getElementById('ordenarTexto').textContent = o.textContent;
+    cerrar();
+    btn.focus();
+    if (filtros.orden === o.dataset.valor) return;
+    filtros.orden = o.dataset.valor;
+    mostrando = POR_PAGINA;
+    pintar(true);
+  };
+  btn.onclick = () => (menu.hidden ? abrir() : cerrar());
+  opciones.forEach((o) => { o.onclick = () => elegir(o); });
+  btn.addEventListener('keydown', (e) => {
+    if (menu.hidden) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); abrir(); }
+      return;
+    }
+    if (e.key === 'ArrowDown') { e.preventDefault(); marcarFoco(foco + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); marcarFoco(foco - 1); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(opciones[foco]); }
+    else if (e.key === 'Escape' || e.key === 'Tab') cerrar();
+  });
+  document.addEventListener('click', (e) => {
+    if (!menu.hidden && !e.target.closest('.ordenar')) cerrar();
+  });
+})();
 document.getElementById('verMas').onclick = () => {
   mostrando += POR_PAGINA;
   pintar(false);
