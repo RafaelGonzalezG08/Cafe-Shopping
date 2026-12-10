@@ -1,4 +1,5 @@
-// Copia de backend/src/catalogo/plantilla.ts (sin cambios).
+// Copia de backend/src/catalogo/plantilla.ts, ampliada en la nube (2026-12): categorias con portada,
+// buscador al enviar, orden, paginacion y rutas con #. El backend de la PC conserva la version vieja.
 
 /**
  * Plantilla del catalogo web.
@@ -26,6 +27,14 @@ export interface ProductoCatalogo {
   tallas: string[];
 }
 
+/** Tarjeta de "Compra por categoria" (ver catalogo/servicio.ts). */
+export interface CategoriaCatalogo {
+  nombre: string;
+  /** Foto de portada propia o, si no tiene, la de su primera pieza. */
+  portada: string | null;
+  cantidad: number;
+}
+
 export interface DatosCatalogo {
   negocio: string;
   descripcion: string;
@@ -33,6 +42,8 @@ export interface DatosCatalogo {
   telefonoWhatsapp: string;
   logo: string | null;
   productos: ProductoCatalogo[];
+  /** Opcional: sin esto se arman a partir de las piezas (sin portada propia). */
+  categorias?: CategoriaCatalogo[];
   generado: string;
   /**
    * Direccion del relevo en la nube (ver /cloud-relay), si el negocio lo
@@ -361,6 +372,100 @@ export function generarHtml(datos: DatosCatalogo): string {
     header{padding:2.25rem 1rem 1.5rem}
     .pieza .nombre{font-size:.92rem}
   }
+
+  /* ===== Catalogo v2: categorias, buscador visible, orden, paginacion ===== */
+  [hidden]{display:none!important}
+  .barra{padding:.85rem 1.25rem}
+  .caja-buscar{flex:1;min-width:0;display:flex;align-items:center;gap:.5rem;height:52px;
+    padding:0 .35rem 0 1rem;border-radius:999px;background:rgba(255,255,255,.13);
+    border:1.5px solid rgba(255,255,255,.30);box-shadow:0 10px 30px -18px rgba(0,0,0,.85)}
+  .caja-buscar:focus-within{border-color:var(--acento);background:rgba(255,255,255,.17);
+    box-shadow:0 0 0 4px rgba(229,125,144,.22)}
+  .caja-buscar svg{flex:none;color:var(--rose-soft)}
+  .caja-buscar input{flex:1;min-width:0;height:100%;border:0;border-radius:0;background:transparent;
+    padding:0;font-size:1rem;color:var(--tinta)}
+  .caja-buscar input:focus{border:0}
+  .caja-buscar input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+  .borrar-busqueda{flex:none;width:32px;height:32px;border-radius:50%;border:0;cursor:pointer;
+    background:rgba(255,255,255,.12);color:var(--tinta);font-size:1.15rem;line-height:1}
+  .btn-buscar{flex:none;height:42px;padding:0 1.2rem;border-radius:999px;border:0;cursor:pointer;
+    background:linear-gradient(135deg,var(--rose-soft),var(--acento));color:#1B1315;
+    font:inherit;font-size:.92rem;font-weight:600}
+  .btn-filtros{height:52px;text-transform:none;letter-spacing:0;font-size:.9rem}
+
+  .accesos{position:relative;z-index:1;display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;
+    max-width:1120px;margin:0 auto;padding:.75rem 1.25rem .25rem}
+  .accesos::-webkit-scrollbar{display:none}
+  .accesos a{flex:none;padding:.5rem 1rem;border-radius:999px;border:1px solid var(--linea);
+    background:rgba(255,255,255,.05);color:var(--suave);text-decoration:none;font-size:.88rem;
+    font-weight:500;white-space:nowrap}
+  .accesos a:hover{color:var(--tinta)}
+  .accesos a.activo{background:var(--tinta);border-color:transparent;color:#1B1315;font-weight:600}
+
+  .titulo-seccion{font-size:clamp(1.35rem,3vw,1.75rem);font-weight:400;margin-bottom:1rem}
+  .mosaico{display:grid;gap:1rem;margin-bottom:2.75rem;
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+  .tarjeta-cat{display:flex;flex-direction:column;min-width:0;border-radius:20px;overflow:hidden;
+    text-decoration:none;color:var(--tinta);border:1px solid var(--linea);
+    background:linear-gradient(150deg,var(--glass-a),var(--glass-b));
+    transition:transform .25s ease,border-color .25s ease}
+  .tarjeta-cat:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.34)}
+  .foto-cat{display:block;aspect-ratio:4/3;overflow:hidden;background:rgba(255,255,255,.06)}
+  .foto-cat img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+  .tarjeta-cat:hover .foto-cat img{transform:scale(1.05)}
+  .sinfoto-cat{height:100%;display:flex;align-items:center;justify-content:center;color:var(--suave)}
+  .info-cat{display:flex;flex-direction:column;gap:.1rem;min-width:0;padding:.9rem 1.1rem 1.1rem}
+  .nombre-cat{font-family:'Fraunces','Georgia',serif;font-size:1.3rem;line-height:1.2;overflow-wrap:anywhere}
+  .cant-cat{color:var(--suave);font-size:.82rem}
+  .ver-cat{align-self:flex-start;margin-top:.7rem;padding:.5rem 1.05rem;border-radius:999px;
+    border:1px solid var(--linea);background:rgba(255,255,255,.1);font-size:.86rem;font-weight:600;
+    max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tarjeta-cat:hover .ver-cat{background:linear-gradient(135deg,var(--rose-soft),var(--acento));
+    border-color:transparent;color:#1B1315}
+
+  .cabecera-vista{scroll-margin-top:96px;margin-bottom:1.1rem}
+  .migas{display:flex;align-items:center;gap:.45rem;min-width:0;margin-bottom:.35rem;
+    font-size:.86rem;color:var(--suave)}
+  .migas:empty{display:none}
+  .migas a{color:var(--rose-soft);text-decoration:none}
+  .migas a:hover{text-decoration:underline}
+  .migas span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fila-vista{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.75rem}
+  .titulo-vista{min-width:0;font-size:clamp(1.4rem,3.4vw,2rem);font-weight:400;line-height:1.15;
+    overflow-wrap:anywhere}
+  .ordenar{display:flex;align-items:center;gap:.5rem;font-size:.86rem;color:var(--suave)}
+  .ordenar select{padding:.5rem .85rem;border-radius:999px;border:1px solid var(--linea);
+    background:rgba(255,255,255,.08);color:var(--tinta);font:inherit;font-size:.86rem;cursor:pointer}
+  .ordenar select option{color:#1B1315}
+  .activos{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.8rem}
+  .activos:empty{display:none}
+  .chip-activo{display:inline-flex;align-items:center;gap:.35rem;max-width:100%;padding:.38rem .8rem;
+    border-radius:999px;border:1px solid var(--acento);background:rgba(229,125,144,.16);
+    color:var(--tinta);font:inherit;font-size:.82rem;cursor:pointer}
+  .chip-activo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip-activo b{font-weight:400;font-size:1rem;line-height:1}
+  .contador{text-transform:none;letter-spacing:0;font-size:.86rem;margin:.55rem 0 0}
+
+  .rango-precio .aplicar{flex:none;padding:.55rem 1rem;border-radius:999px;border:0;cursor:pointer;
+    background:var(--tinta);color:#1B1315;font:inherit;font-size:.85rem;font-weight:600}
+  .mas{display:flex;justify-content:center;margin-top:1.75rem}
+  #verMas{padding:.75rem 1.6rem;border-radius:999px;border:1px solid var(--linea);cursor:pointer;
+    background:rgba(255,255,255,.08);color:var(--tinta);font:inherit;font-weight:600}
+  #verMas:hover{border-color:var(--acento)}
+  .arriba{position:fixed;right:1.1rem;bottom:6.4rem;z-index:25;width:46px;height:46px;border-radius:50%;
+    border:1px solid var(--linea);background:rgba(27,19,21,.82);color:var(--tinta);font-size:1.2rem;
+    cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  @media(max-width:520px){
+    .barra{padding:.7rem .9rem;gap:.45rem}
+    .caja-buscar{height:48px;padding-left:.8rem}
+    .btn-buscar{height:38px;padding:0 .9rem}
+    .btn-filtros{height:48px;padding:0 .8rem}
+    .accesos{padding:.65rem .9rem .2rem}
+    .mosaico{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+    .info-cat{padding:.7rem .8rem .85rem}
+    .nombre-cat{font-size:1.08rem}
+    .ver-cat{font-size:.78rem;padding:.42rem .8rem}
+  }
 </style>
 </head>
 <body>
@@ -385,41 +490,66 @@ export function generarHtml(datos: DatosCatalogo): string {
   </div>
 </header>
 
-<div class="barra">
-  <input id="buscar" type="search" placeholder="Buscar por nombre o codigo..." autocomplete="off">
+<!-- Buscador: busca al enviar (Enter o "Buscar"), NO con cada letra. Antes
+     re-pintaba todas las piezas en cada tecla y en el celular se trababa. -->
+<form class="barra" id="formBuscar" role="search">
+  <div class="caja-buscar">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    <input id="buscar" type="search" enterkeyhint="search" placeholder="Buscar joyas o codigo" autocomplete="off" aria-label="Buscar en el catalogo">
+    <button type="button" class="borrar-busqueda" id="borrarBusqueda" aria-label="Borrar busqueda" hidden>&times;</button>
+    <button type="submit" class="btn-buscar">Buscar</button>
+  </div>
   <button class="btn-filtros" id="btnFiltros" type="button">
     Filtros<span class="punto" id="puntoFiltros" hidden></span>
   </button>
-</div>
+</form>
+<nav class="accesos" id="accesos" aria-label="Categorias"></nav>
 
-<div class="panel-filtros abierto" id="panelFiltros">
+<div class="panel-filtros" id="panelFiltros">
   <div class="contenido">
-    <div id="bloqueCategoria">
-      <h3>Categoria</h3>
-      <div class="chips" id="chipsCategoria"></div>
-    </div>
     <div id="bloqueMaterial">
       <h3>Material</h3>
       <div class="chips" id="chipsMaterial"></div>
     </div>
     <h3>Precio (RD$)</h3>
-    <div class="rango-precio">
+    <form class="rango-precio" id="formPrecio">
       <input id="precioDesde" type="number" min="0" inputmode="numeric" placeholder="Desde">
       <span>&ndash;</span>
       <input id="precioHasta" type="number" min="0" inputmode="numeric" placeholder="Hasta">
-    </div>
+      <button type="submit" class="aplicar">Aplicar</button>
+    </form>
     <button class="limpiar-filtros" id="limpiarFiltros" type="button">Limpiar filtros</button>
   </div>
 </div>
 
 <main>
-  <p class="contador" id="contador"></p>
+  <section class="inicio" id="inicio">
+    <h2 class="titulo-seccion">Compra por categoria</h2>
+    <div class="mosaico" id="mosaico"></div>
+  </section>
+  <div class="cabecera-vista" id="cabeceraVista">
+    <nav class="migas" id="migas" aria-label="Estas aqui"></nav>
+    <div class="fila-vista">
+      <h2 class="titulo-vista" id="tituloVista">Todas las piezas</h2>
+      <label class="ordenar">Ordenar
+        <select id="ordenar">
+          <option value="nombre">Nombre</option>
+          <option value="precio-asc">Precio: menor a mayor</option>
+          <option value="precio-desc">Precio: mayor a menor</option>
+        </select>
+      </label>
+    </div>
+    <div class="activos" id="activos"></div>
+    <p class="contador" id="contador"></p>
+  </div>
   <div class="rejilla" id="rejilla"></div>
+  <div class="mas"><button type="button" id="verMas" hidden>Ver mas piezas</button></div>
   <div class="vacio" id="sinResultados" hidden>
-    <p>No encontramos piezas con esos filtros.</p>
-    <button id="vaciarDesdeVacio" type="button">Quitar filtros</button>
+    <p id="textoVacio">No encontramos piezas con esos filtros.</p>
+    <button id="vaciarDesdeVacio" type="button">Ver todo el catalogo</button>
   </div>
 </main>
+<button class="arriba" id="arriba" type="button" aria-label="Volver arriba" hidden>&uarr;</button>
 
 <div class="pedido" id="pedido">
   <div class="fila">
@@ -517,10 +647,42 @@ const tieneTallas = (p) => Array.isArray(p.tallas) && p.tallas.length > 0;
 // Que filtros de material mostrar: solo los que de verdad tiene el inventario
 // (si el negocio no vende acero, no tiene sentido ofrecer ese chip).
 const MATERIALES_DISPONIBLES = [...new Set(DATOS.productos.map(p => p.material))].sort();
-// Igual para categoria: solo las que de verdad tienen piezas publicadas, y
-// nunca "sin categoria" como chip (esas simplemente no entran en el filtro).
-const CATEGORIAS_DISPONIBLES = [...new Set(DATOS.productos.map(p => p.categoria).filter(Boolean))].sort();
-const filtros = { texto: '', materiales: new Set(), categorias: new Set(), desde: null, hasta: null };
+// Categorias para las tarjetas y los accesos rapidos. Vienen armadas del
+// servidor (con portada); si una pagina vieja no las trae, se arman aqui con
+// la foto de la primera pieza de cada una.
+const CATEGORIAS = (DATOS.categorias && DATOS.categorias.length)
+  ? DATOS.categorias
+  : [...new Set(DATOS.productos.map(p => p.categoria).filter(Boolean))].map(n => ({
+      nombre: n,
+      portada: (DATOS.productos.find(p => p.categoria === n && p.imagen) || {}).imagen || null,
+      cantidad: DATOS.productos.filter(p => p.categoria === n).length,
+    }));
+// categoria y texto los fija la ruta (#/c/anillos, #/buscar/...), ver leerRuta().
+const filtros = { texto: '', materiales: new Set(), categoria: null, desde: null, hasta: null, orden: 'nombre' };
+// Piezas por tanda: pintar cientos de tarjetas de golpe trababa el celular.
+const POR_PAGINA = 24;
+let mostrando = POR_PAGINA;
+
+const escH = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// "Anillo" -> "Anillos", "Collar" -> "Collares", "Set" -> "Sets",
+// "Aretes" se queda igual. -es solo tras las consonantes con que terminan
+// las palabras en español (l n r d j y; z -> ces); el resto (prestadas como
+// "Set") lleva -s. Un nombre en MAYUSCULAS recibe el plural en mayusculas.
+function pluralizar(n) {
+  const t = String(n).trim();
+  if (!t || /[sx]$/i.test(t)) return t;
+  const mayus = t === t.toUpperCase() && t !== t.toLowerCase();
+  let r;
+  if (/z$/i.test(t)) r = t.slice(0, -1) + 'ces';
+  else if (/[lnrdjy]$/i.test(t)) r = t + 'es';
+  else r = t + 's';
+  return mayus ? r.toUpperCase() : r;
+}
+// Para la direccion: "Anillo de Oro" -> "anillo-de-oro".
+function slug(n) {
+  return String(n).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
 
 const dinero = (n) => n.toLocaleString('es-DO', {minimumFractionDigits:2, maximumFractionDigits:2});
 
@@ -539,7 +701,7 @@ function coincideTexto(texto, consulta) {
 function coincide(p) {
   if (!coincideTexto(p.nombre + ' ' + p.sku, filtros.texto)) return false;
   if (filtros.materiales.size > 0 && !filtros.materiales.has(p.material)) return false;
-  if (filtros.categorias.size > 0 && (!p.categoria || !filtros.categorias.has(p.categoria))) return false;
+  if (filtros.categoria && p.categoria !== filtros.categoria) return false;
   if (filtros.desde != null && p.precio < filtros.desde) return false;
   if (filtros.hasta != null && p.precio > filtros.hasta) return false;
   return true;
@@ -602,13 +764,15 @@ function revelarPiezas(animar) {
 
 function pintar(animar) {
   const rejilla = document.getElementById('rejilla');
-  const lista = DATOS.productos.filter(coincide);
+  const todas = ordenar(DATOS.productos.filter(coincide));
+  const lista = todas.slice(0, mostrando);
 
-  document.getElementById('sinResultados').hidden = lista.length > 0;
-  document.getElementById('contador').textContent =
-    lista.length === DATOS.productos.length
-      ? lista.length + (lista.length === 1 ? ' pieza' : ' piezas')
-      : 'Mostrando ' + lista.length + ' de ' + DATOS.productos.length + ' piezas';
+  document.getElementById('sinResultados').hidden = todas.length > 0;
+  document.getElementById('textoVacio').textContent = filtros.texto
+    ? 'No encontramos piezas para "' + filtros.texto + '". Prueba con otra palabra o mira las categorias.'
+    : 'No encontramos piezas con esos filtros.';
+  document.getElementById('verMas').hidden = todas.length <= mostrando;
+  pintarCabecera(todas.length);
 
   const iconoLupa = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
   const iconoGema = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"></path><path d="M2 9h20M8 3l4 18M16 3l-4 18"></path></svg>';
@@ -751,6 +915,143 @@ function agregar(sku, cuantos) {
   actualizarPedido();
 }
 
+// ---- Categorias, rutas, orden y cabecera de la vista ----
+
+function ordenar(lista) {
+  if (filtros.orden === 'precio-asc') return lista.slice().sort((a, b) => a.precio - b.precio);
+  if (filtros.orden === 'precio-desc') return lista.slice().sort((a, b) => b.precio - a.precio);
+  return lista;
+}
+
+const iconoGemaCat = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"></path><path d="M2 9h20M8 3l4 18M16 3l-4 18"></path></svg>';
+
+// "Compra por categoria": una tarjeta con foto por categoria (estilo Amazon).
+function pintarMosaico() {
+  document.getElementById('mosaico').innerHTML = CATEGORIAS.map(c => {
+    const plural = pluralizar(c.nombre);
+    return '<a class="tarjeta-cat" href="#/c/' + slug(c.nombre) + '">'
+      + '<span class="foto-cat">' + (c.portada
+        ? '<img src="' + escH(c.portada) + '" alt="" loading="lazy">'
+        : '<span class="sinfoto-cat">' + iconoGemaCat + '</span>') + '</span>'
+      + '<span class="info-cat"><span class="nombre-cat">' + escH(plural) + '</span>'
+      + '<span class="cant-cat">' + c.cantidad + (c.cantidad === 1 ? ' pieza' : ' piezas') + '</span>'
+      + '<span class="ver-cat">Ver ' + escH(plural.toLowerCase()) + '</span></span></a>';
+  }).join('');
+}
+
+// Accesos rapidos debajo del buscador (se deslizan de lado en el celular).
+function pintarAccesos() {
+  const nav = document.getElementById('accesos');
+  nav.hidden = CATEGORIAS.length < 2;
+  if (nav.hidden) return;
+  const enInicio = !filtros.categoria && !filtros.texto;
+  nav.innerHTML = '<a href="#/" class="' + (enInicio ? 'activo' : '') + '">Todo</a>'
+    + CATEGORIAS.map(c => '<a href="#/c/' + slug(c.nombre) + '" class="'
+      + (filtros.categoria === c.nombre ? 'activo' : '') + '">' + escH(pluralizar(c.nombre)) + '</a>').join('');
+  const activo = nav.querySelector('.activo');
+  if (activo) nav.scrollLeft = activo.offsetLeft - nav.clientWidth / 2 + activo.clientWidth / 2;
+}
+
+function pintarCabecera(total) {
+  const enInicio = !filtros.categoria && !filtros.texto;
+  document.getElementById('inicio').hidden = !enInicio || CATEGORIAS.length < 2;
+  document.getElementById('migas').innerHTML = enInicio ? ''
+    : '<a href="#/">Inicio</a><span aria-hidden="true">/</span><span>'
+      + escH(filtros.categoria ? pluralizar(filtros.categoria) : 'Busqueda') + '</span>';
+  document.getElementById('tituloVista').textContent = filtros.categoria
+    ? pluralizar(filtros.categoria)
+    : filtros.texto ? 'Resultados para "' + filtros.texto + '"' : 'Todas las piezas';
+  document.getElementById('contador').textContent = total + (total === 1 ? ' pieza' : ' piezas');
+  pintarActivos();
+}
+
+// Filtros aplicados como chips con x: se quitan sin abrir el panel.
+function pintarActivos() {
+  const cont = document.getElementById('activos');
+  const items = [];
+  filtros.materiales.forEach(m => items.push([m, () => { filtros.materiales.delete(m); sincronizarChipsMaterial(); }]));
+  if (filtros.desde != null) items.push(['Desde RD$ ' + dinero(filtros.desde), () => { filtros.desde = null; document.getElementById('precioDesde').value = ''; }]);
+  if (filtros.hasta != null) items.push(['Hasta RD$ ' + dinero(filtros.hasta), () => { filtros.hasta = null; document.getElementById('precioHasta').value = ''; }]);
+  cont.innerHTML = '';
+  items.forEach(([texto, quitar]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip-activo';
+    b.setAttribute('aria-label', 'Quitar filtro ' + texto);
+    b.innerHTML = '<span>' + escH(texto) + '</span><b aria-hidden="true">&times;</b>';
+    b.onclick = () => { quitar(); aplicarFiltros(); };
+    cont.appendChild(b);
+  });
+}
+
+function sincronizarChipsMaterial() {
+  document.querySelectorAll('#chipsMaterial .chip').forEach(ch =>
+    ch.classList.toggle('activo', filtros.materiales.has(ch.dataset.material)));
+}
+
+// Rutas con # : el boton "atras" del celular funciona y una categoria se
+// puede compartir por WhatsApp (ej. .../#/c/anillos).
+function leerRuta() {
+  const h = decodeURIComponent(location.hash.replace(/^#\\/?/, ''));
+  filtros.categoria = null;
+  filtros.texto = '';
+  if (h.indexOf('c/') === 0) {
+    const c = CATEGORIAS.find(x => slug(x.nombre) === h.slice(2));
+    filtros.categoria = c ? c.nombre : null;
+  } else if (h.indexOf('buscar/') === 0) {
+    filtros.texto = h.slice(7).trim().toLowerCase();
+  }
+  const input = document.getElementById('buscar');
+  input.value = filtros.texto;
+  document.getElementById('borrarBusqueda').hidden = !filtros.texto;
+  mostrando = POR_PAGINA;
+  pintarAccesos();
+  pintar(true);
+}
+function ir(hash) {
+  if (location.hash === hash || (hash === '#/' && !location.hash)) leerRuta();
+  else location.hash = hash;
+}
+window.addEventListener('hashchange', () => {
+  leerRuta();
+  const enInicio = !filtros.categoria && !filtros.texto;
+  if (enInicio) window.scrollTo({ top: 0 });
+  else document.getElementById('cabeceraVista').scrollIntoView({ block: 'start' });
+});
+
+document.getElementById('formBuscar').onsubmit = (e) => {
+  e.preventDefault();
+  const input = document.getElementById('buscar');
+  const t = input.value.trim();
+  input.blur(); // cierra el teclado del celular
+  ir(t ? '#/buscar/' + encodeURIComponent(t) : '#/');
+};
+// Mientras se escribe solo se muestra/oculta la x: buscar es al enviar.
+document.getElementById('buscar').oninput = (e) => {
+  document.getElementById('borrarBusqueda').hidden = !e.target.value;
+};
+document.getElementById('borrarBusqueda').onclick = () => {
+  const input = document.getElementById('buscar');
+  input.value = '';
+  document.getElementById('borrarBusqueda').hidden = true;
+  input.focus();
+  if (filtros.texto) ir('#/');
+};
+document.getElementById('ordenar').onchange = (e) => {
+  filtros.orden = e.target.value;
+  mostrando = POR_PAGINA;
+  pintar(true);
+};
+document.getElementById('verMas').onclick = () => {
+  mostrando += POR_PAGINA;
+  pintar(false);
+};
+(function () {
+  const arriba = document.getElementById('arriba');
+  arriba.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.addEventListener('scroll', () => { arriba.hidden = window.scrollY < 900; }, { passive: true });
+})();
+
 // ---- Filtros ----
 
 function pintarChipsMaterial() {
@@ -768,23 +1069,8 @@ function pintarChipsMaterial() {
   });
 }
 
-function pintarChipsCategoria() {
-  const cont = document.getElementById('chipsCategoria');
-  document.getElementById('bloqueCategoria').hidden = CATEGORIAS_DISPONIBLES.length < 2;
-  cont.innerHTML = CATEGORIAS_DISPONIBLES.map(c =>
-    \`<button type="button" class="chip" data-categoria="\${c}">\${c}</button>\`).join('');
-  cont.querySelectorAll('.chip').forEach(chip => {
-    chip.onclick = () => {
-      const c = chip.dataset.categoria;
-      filtros.categorias.has(c) ? filtros.categorias.delete(c) : filtros.categorias.add(c);
-      chip.classList.toggle('activo');
-      aplicarFiltros();
-    };
-  });
-}
-
 function contarFiltrosActivos() {
-  let n = filtros.materiales.size + filtros.categorias.size;
+  let n = filtros.materiales.size;
   if (filtros.desde != null) n++;
   if (filtros.hasta != null) n++;
   return n;
@@ -794,6 +1080,7 @@ function aplicarFiltros() {
   const n = contarFiltrosActivos();
   document.getElementById('btnFiltros').classList.toggle('activo', n > 0);
   document.getElementById('puntoFiltros').hidden = n === 0;
+  mostrando = POR_PAGINA;
   pintar(true);
 }
 
@@ -818,18 +1105,18 @@ function aplicarFiltros() {
   });
 })();
 
-document.getElementById('precioDesde').oninput = (e) => {
-  filtros.desde = e.target.value === '' ? null : Number(e.target.value);
-  aplicarFiltros();
-};
-document.getElementById('precioHasta').oninput = (e) => {
-  filtros.hasta = e.target.value === '' ? null : Number(e.target.value);
+document.getElementById('formPrecio').onsubmit = (e) => {
+  e.preventDefault();
+  const desde = document.getElementById('precioDesde').value;
+  const hasta = document.getElementById('precioHasta').value;
+  filtros.desde = desde === '' ? null : Number(desde);
+  filtros.hasta = hasta === '' ? null : Number(hasta);
+  document.activeElement && document.activeElement.blur();
   aplicarFiltros();
 };
 
 function limpiarFiltros() {
   filtros.materiales.clear();
-  filtros.categorias.clear();
   filtros.desde = null;
   filtros.hasta = null;
   document.getElementById('precioDesde').value = '';
@@ -840,9 +1127,7 @@ function limpiarFiltros() {
 document.getElementById('limpiarFiltros').onclick = limpiarFiltros;
 document.getElementById('vaciarDesdeVacio').onclick = () => {
   limpiarFiltros();
-  document.getElementById('buscar').value = '';
-  filtros.texto = '';
-  pintar(true);
+  ir('#/');
 };
 
 function actualizarPedido() {
@@ -910,10 +1195,7 @@ document.getElementById('enviar').onclick = () => {
   }
 };
 
-document.getElementById('buscar').oninput = (e) => {
-  filtros.texto = e.target.value.trim().toLowerCase();
-  pintar(false);
-};
+// (El buscador ahora busca al enviar: ver formBuscar mas arriba.)
 
 // ---- No copiar (todo salvo los nombres de las piezas) ----
 function seleccionEnNombre() {
@@ -1098,8 +1380,8 @@ if (window.gsap) {
 }
 
 pintarChipsMaterial();
-pintarChipsCategoria();
-pintar(true);
+pintarMosaico();
+leerRuta();
 actualizarPedido();
 </script>
 </body>

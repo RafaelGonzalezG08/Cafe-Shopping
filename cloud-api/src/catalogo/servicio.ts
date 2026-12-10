@@ -1,7 +1,7 @@
 import type { Env } from '../tipos';
 import { claveDeUrl } from '../comun/archivos';
 import { guardarEstado, leerEstado } from '../comun/estado';
-import { generarHtml, type ProductoCatalogo } from './plantilla';
+import { generarHtml, type CategoriaCatalogo, type ProductoCatalogo } from './plantilla';
 
 // Puerto de backend/src/catalogo/catalogo.service.ts.
 //
@@ -68,7 +68,7 @@ export async function huellaEntrada(db: D1Database): Promise<string> {
   const r = await db
     .prepare(
       `SELECT (SELECT COUNT(*) || ':' || COALESCE(MAX(updated_at), 0) FROM products) AS p,
-              (SELECT COUNT(*) || ':' || COALESCE(GROUP_CONCAT(id || nombre), '') FROM categories) AS c,
+              (SELECT COUNT(*) || ':' || COALESCE(GROUP_CONCAT(id || nombre || COALESCE(portada_url, '')), '') FROM categories) AS c,
               (SELECT COALESCE(MAX(updated_at), 0) FROM business_profile) AS n`,
     )
     .first<{ p: string; c: string; n: number }>();
@@ -119,6 +119,24 @@ export async function generarCatalogo(env: Env, origen: string, forzar = false):
     categoria: p.categoria,
     tallas: tallas(p.tallas),
   }));
+  // Tarjetas "Compra por categoria": solo las que tienen piezas publicadas,
+  // de la que mas piezas tiene a la que menos. Sin portada propia, se usa la
+  // foto de su primera pieza (nunca un cuadro vacio).
+  const { results: cats } = await db
+    .prepare(`SELECT nombre, portada_url FROM categories`)
+    .all<{ nombre: string; portada_url: string | null }>();
+  const categorias: CategoriaCatalogo[] = cats
+    .map((cat) => {
+      const suyas = productos.filter((p) => p.categoria === cat.nombre);
+      return {
+        nombre: cat.nombre,
+        portada: fotoPublica(origen, cat.portada_url) ?? suyas.find((p) => p.imagen)?.imagen ?? null,
+        cantidad: suyas.length,
+      };
+    })
+    .filter((cat) => cat.cantidad > 0)
+    .sort((a, b) => b.cantidad - a.cantidad || a.nombre.localeCompare(b.nombre, 'es'));
+
   const generado = new Date().toLocaleDateString('es-DO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Santo_Domingo' });
   const html = generarHtml({
     negocio: perfil.nombre ?? 'Cafe Shopping',
@@ -127,6 +145,7 @@ export async function generarCatalogo(env: Env, origen: string, forzar = false):
     telefonoWhatsapp: perfil.telefono_whatsapp,
     logo: fotoPublica(origen, perfil.logo_url),
     productos,
+    categorias,
     generado,
     relevoUrl: perfil.relevo_pedidos_url?.trim() || undefined,
   });

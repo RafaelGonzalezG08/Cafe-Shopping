@@ -67,3 +67,27 @@ export async function reducirLogo(archivo: File): Promise<File> {
     return archivo;
   }
 }
+
+/**
+ * Portada de categoria del catalogo web: recorte 4:3 centrado de hasta
+ * 1200x900 (las tarjetas "Compra por categoria" son 4:3), WebP calidad 90.
+ */
+export async function reducirPortada(archivo: File): Promise<File> {
+  try {
+    const bmp = await createImageBitmap(archivo, { imageOrientation: 'from-image' });
+    const ancho = Math.min(bmp.width, (bmp.height * 4) / 3);
+    const alto = (ancho * 3) / 4;
+    const destinoAncho = Math.min(1200, Math.round(ancho));
+    const lienzo = document.createElement('canvas');
+    lienzo.width = destinoAncho;
+    lienzo.height = Math.round((destinoAncho * 3) / 4);
+    const ctx = lienzo.getContext('2d');
+    if (!ctx) return archivo;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bmp, (bmp.width - ancho) / 2, (bmp.height - alto) / 2, ancho, alto, 0, 0, lienzo.width, lienzo.height);
+    bmp.close();
+    return (await aWebp(lienzo, sinExtension(archivo.name))) ?? archivo;
+  } catch {
+    return archivo;
+  }
+}

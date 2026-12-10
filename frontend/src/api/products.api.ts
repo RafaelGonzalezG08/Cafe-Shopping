@@ -1,7 +1,7 @@
 import { api } from '../lib/api';
 import { MATERIAL_LABEL, type Category, type Material, type Product } from '../types';
 import { generarXlsx } from '../lib/excel';
-import { reducirFotoProducto } from '../lib/reducirImagen';
+import { reducirFotoProducto, reducirPortada } from '../lib/reducirImagen';
 
 export type ProductFormValues = {
   nombre: string;
@@ -108,4 +108,11 @@ export const categoriesApi = {
   create: (nombre: string) =>
     api.post<{ clasificadas?: number }>('/categories', { nombre }, { skipErrorToast: true }).then((r) => r.data),
   delete: (id: string) => api.delete(`/categories/${id}`).then((r) => r.data),
+  /** Portada de la categoria en el catalogo web (solo la API en la nube). */
+  subirPortada: async (id: string, archivo: File) => {
+    const form = new FormData();
+    form.append('file', await reducirPortada(archivo));
+    return api.post<Category>(`/categories/${id}/portada`, form, { skipErrorToast: true }).then((r) => r.data);
+  },
+  quitarPortada: (id: string) => api.delete(`/categories/${id}/portada`).then((r) => r.data),
 };

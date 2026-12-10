@@ -109,13 +109,16 @@ export function Layout() {
       {/* Fondo oscuro detras del menu en celular; tocarlo lo cierra. No existe en PC. */}
       {menuAbierto && (
         <div
-          className="fixed inset-0 z-20 bg-espresso-950/50 md:hidden"
+          // z-[45]/z-[46]: por ENCIMA de la barra superior del celular (z-40),
+          // que antes quedaba pintada sobre el menu abierto; por debajo de los
+          // modales (z-50).
+          className="fixed inset-0 z-[45] bg-espresso-950/50 md:hidden"
           onClick={() => setMenuAbierto(false)}
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-30 flex h-dvh w-72 shrink-0 flex-col border-r border-borde bg-porcelain-side text-ink transition-transform duration-200 md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-[46] flex h-dvh w-72 shrink-0 flex-col border-r border-borde bg-porcelain-side text-ink transition-transform duration-200 md:static md:translate-x-0 ${
           menuAbierto ? 'translate-x-0' : '-translate-x-full'
         }`}
       >

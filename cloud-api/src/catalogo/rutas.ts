@@ -18,14 +18,15 @@ rutasCatalogo.post('/generar', async (c) => {
 
 /**
  * Fotos del catalogo publico, SIN token (la pagina la ve cualquiera). Solo
- * fotos de productos y el logo: nunca facturas ni nada mas del almacenamiento.
+ * fotos de productos, portadas de categoria y el logo: nunca facturas ni nada
+ * mas del almacenamiento.
  * Las claves llevan la fecha de subida, asi que una foto nunca cambia bajo la
  * misma direccion y se puede guardar en cache mucho tiempo.
  */
 export const fotosCatalogo = new Hono<AppEnv>();
 fotosCatalogo.get('/*', async (c) => {
   const clave = decodeURIComponent(new URL(c.req.url).pathname.replace(/^\/catalogo\/fotos\//, ''));
-  if (!/^(products|branding)\/[^/]+$/.test(clave)) return c.json({ message: 'No encontrado' }, 404);
+  if (!/^(products|branding|categorias)\/[^/]+$/.test(clave)) return c.json({ message: 'No encontrado' }, 404);
   const objeto = await c.env.ARCHIVOS.get(clave);
   if (!objeto) return c.json({ message: 'No encontrado' }, 404);
   const headers = new Headers();

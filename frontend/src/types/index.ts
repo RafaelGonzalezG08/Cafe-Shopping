@@ -55,6 +55,8 @@ export interface Product {
 export interface Category {
   id: string;
   nombre: string;
+  /** Foto de portada para el catalogo web (solo con la nube). */
+  portadaUrl?: string | null;
 }
 
 export interface ProductMargin {

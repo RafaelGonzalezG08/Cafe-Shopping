@@ -108,3 +108,54 @@ describe('catalogo', () => {
     expect(pages.html).toContain('Dije');
   });
 });
+
+describe('categorias en el catalogo', () => {
+  it('portada: subir, reemplazar (borra la vieja), quitar; publica y solo ADMIN', async () => {
+    const cat = (await pedir('/categories', { metodo: 'POST', token: admin, cuerpo: { nombre: 'Anillo' } })).body;
+    const subir = (n: number, token = admin) =>
+      pedir(`/categories/${cat.id}/portada`, { metodo: 'POST', token, form: formProducto({ file: new File([new Uint8Array(n)], 'p.webp', { type: 'image/webp' }) }) });
+
+    expect((await subir(10, cajero)).status).toBe(403);
+    const a = await subir(10);
+    expect(a.status).toBe(201);
+    expect(a.body.portadaUrl).toMatch(/^\/uploads\/categorias\/.+\.webp$/);
+    const clave = a.body.portadaUrl.slice('/uploads/'.length);
+    // Publica (sin token), como las fotos de producto.
+    expect((await SELF.fetch(`https://api.test/catalogo/fotos/${clave}`)).status).toBe(200);
+
+    const b = await subir(20);
+    expect(await env.ARCHIVOS.head(clave)).toBeNull();
+    const lista = await pedir('/categories', { token: cajero });
+    expect(lista.body.find((c: any) => c.id === cat.id).portadaUrl).toBe(b.body.portadaUrl);
+
+    const q = await pedir(`/categories/${cat.id}/portada`, { metodo: 'DELETE', token: admin });
+    expect(q.body).toEqual({ id: cat.id, portadaUrl: null });
+    expect(await env.ARCHIVOS.head(b.body.portadaUrl.slice('/uploads/'.length))).toBeNull();
+  });
+
+  it('el catalogo trae las categorias con portada (o la foto de su primera pieza) y cuantas piezas', async () => {
+    await pedir('/products', { metodo: 'POST', token: admin, form: formProducto({ nombre: 'Anillo estrella', precioUnitario: '700', stock: '3', file: new File([new Uint8Array(9)], 'e.webp', { type: 'image/webp' }) }) });
+    const cats = (await pedir('/categories', { token: admin })).body;
+    const anillo = cats.find((c: any) => c.nombre === 'Anillo');
+    const pages = pagesFalso();
+    await pedir('/catalogo/generar', { metodo: 'POST', token: admin });
+    const datos = JSON.parse(pages.html.match(/const DATOS = (\{.*?\});\n/s)![1]);
+    const cAnillo = datos.categorias.find((c: any) => c.nombre === 'Anillo');
+    expect(cAnillo.cantidad).toBe(1);
+    // Sin portada propia: la de su primera pieza.
+    expect(cAnillo.portada).toMatch(/^https:\/\/api\.test\/catalogo\/fotos\/products\//);
+
+    // Con portada propia, la huella de entrada cambia y el cron republica.
+    vi.restoreAllMocks();
+    const pages2 = pagesFalso();
+    await regenerarSiCambio(env);
+    await pedir(`/categories/${anillo.id}/portada`, { metodo: 'POST', token: admin, form: formProducto({ file: new File([new Uint8Array(5)], 'p.webp', { type: 'image/webp' }) }) });
+    const r = await regenerarSiCambio(env);
+    expect(r).toMatchObject({ cloudflare: 'publicado' });
+    const datos2 = JSON.parse(pages2.html.match(/const DATOS = (\{.*?\});\n/s)![1]);
+    expect(datos2.categorias.find((c: any) => c.nombre === 'Anillo').portada).toMatch(/\/catalogo\/fotos\/categorias\//);
+    // El buscador ya no filtra con cada letra.
+    expect(pages2.html).not.toContain("getElementById('buscar').oninput = (e) => {\n  filtros.texto");
+    expect(pages2.html).toContain('id="formBuscar"');
+  });
+});
