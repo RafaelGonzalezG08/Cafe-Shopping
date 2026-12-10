@@ -414,10 +414,13 @@ export function generarHtml(datos: DatosCatalogo): string {
   .foto-cat img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
   .tarjeta-cat:hover .foto-cat img{transform:scale(1.05)}
   .sinfoto-cat{height:100%;display:flex;align-items:center;justify-content:center;color:var(--suave)}
-  .info-cat{display:flex;flex-direction:column;gap:.1rem;min-width:0;padding:.9rem 1.1rem 1.1rem}
+  /* flex:1 + margin-top:auto en el boton: los botones quedan alineados al pie
+     aunque un nombre ocupe dos lineas en la tarjeta de al lado. */
+  .info-cat{flex:1;display:flex;flex-direction:column;gap:.1rem;min-width:0;padding:.9rem 1.1rem 1.1rem}
+  .cant-cat{margin-bottom:.7rem}
   .nombre-cat{font-family:'Fraunces','Georgia',serif;font-size:1.3rem;line-height:1.2;overflow-wrap:anywhere}
   .cant-cat{color:var(--suave);font-size:.82rem}
-  .ver-cat{align-self:flex-start;margin-top:.7rem;padding:.5rem 1.05rem;border-radius:999px;
+  .ver-cat{align-self:flex-start;margin-top:auto;padding:.5rem 1.05rem;border-radius:999px;
     border:1px solid var(--linea);background:rgba(255,255,255,.1);font-size:.86rem;font-weight:600;
     max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tarjeta-cat:hover .ver-cat{background:linear-gradient(135deg,var(--rose-soft),var(--acento));
@@ -464,7 +467,11 @@ export function generarHtml(datos: DatosCatalogo): string {
     .mosaico{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
     .info-cat{padding:.7rem .8rem .85rem}
     .nombre-cat{font-size:1.08rem}
-    .ver-cat{font-size:.78rem;padding:.42rem .8rem}
+    /* Celular: boton grande a todo el ancho, al pie de la tarjeta (zona de
+       toque de 46px), en el rosa de accion para que se vea que se toca. */
+    .ver-cat{align-self:stretch;display:flex;align-items:center;justify-content:center;min-height:46px;
+      padding:0 .6rem;border-radius:14px;border:0;font-size:.92rem;text-align:center;
+      background:linear-gradient(135deg,var(--rose-soft),var(--acento));color:#1B1315}
   }
 </style>
 </head>
