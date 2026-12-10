@@ -50,6 +50,11 @@ Electron (desktop/main.js)
   de ids en tandas de 90 (D1 admite 100 parametros). Archivos en R2 con la
   misma clave que `uploads/`. Envio por WhatsApp desde la nube: siempre
   "directo" (lo manda el dispositivo), el agente AHK de la PC no se alcanza.
+  Cron Triggers (wrangler.jsonc): 1:00 AM RD deudas vencidas; cada 3 min relevo
+  de pedidos/ventas web y republicar el catalogo si cambio. El catalogo en
+  Pages es solo el index.html: las fotos salen de `GET /catalogo/fotos/*`
+  (publica, solo products/ y branding/). Sin portar a proposito: data-import
+  (ya no hay PCs que sincronizar) y backups (D1 Time Travel).
 
 ## Comandos
 
