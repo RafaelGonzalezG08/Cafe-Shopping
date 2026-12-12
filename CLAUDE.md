@@ -34,6 +34,11 @@ Electron (desktop/main.js)
   `Documentos` (`backend/src/catalogo/`). El negocio la sube a cualquier hosting.
 - **Relevo de pedidos** (`cloud-relay/`): Cloudflare Worker opcional que recibe
   los pedidos del catálogo y los guarda un rato para que la app los recoja sola.
+  Se publica con `npx wrangler deploy` desde `cloud-relay/`. KV gratis = 1.000
+  `list()` al día: cada lista va detrás de una marca (`estado:pedidos/ventas`)
+  y solo se lista si llegó algo. Desde el cambio a la nube SOLO la nube revisa
+  el relevo; la base de la PC lo tiene vacío (si no, se pasa del tope y además
+  le quitaría pedidos a la nube).
 - **API en la nube** (`cloud-api/`, EN CONSTRUCCIÓN): reemplazo del backend
   NestJS en Cloudflare Workers (plan gratis) + D1 + R2, para usar la app sin la
   PC. Hono + SQL directo a D1 (sin Prisma: con D1 ignora las transacciones).

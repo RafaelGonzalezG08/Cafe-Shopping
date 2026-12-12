@@ -25,10 +25,42 @@
  * GET  /pos/ventas         -> la app revisa que ventas hay (requiere CLAVE_SECRETA).
  * DELETE /pos/ventas/:codigo -> la app confirma que ya la creo (requiere CLAVE_SECRETA).
  *
+ * Cuidado con KV.list(): el plan gratis permite solo 1.000 al dia, y revisar
+ * cada 3 minutos dos listas (pedidos y ventas) son 960. El 11-dic-2026 se paso
+ * del tope (la app de la PC seguia revisando ademas de la nube) y Cloudflare
+ * bloqueo las listas hasta el dia siguiente. Por eso cada lista lleva una marca
+ * (ver pendientes()): se lee con get(), que tiene 100.000 al dia, y solo se
+ * lista cuando llego algo nuevo.
+ *
  * Requiere un KV Namespace llamado PEDIDOS enlazado a este Worker, una
  * variable secreta CLAVE_SECRETA y (para el punto de venta) CLAVE_POS.
  * Ver README de esta carpeta.
  */
+// Marca por tipo: "1" = llego algo y hay que listar; "0:<ms>" = la ultima
+// lista salio vacia a esa hora. Sin marca (primera vez, o lo que ya estaba
+// guardado antes de este cambio) tambien se lista.
+const MARCA = { pedido: 'estado:pedidos', venta: 'estado:ventas' };
+// Red de seguridad: aunque la marca diga "vacio", se vuelve a listar cada 30
+// min por si una escritura cruzada (KV tarda hasta ~60 s en propagar) la
+// dejo en "0" con algo esperando. Son ~48 listas al dia por tipo.
+const RELISTAR_MS = 30 * 60 * 1000;
+
+/** Lo que hay en el relevo con ese prefijo, listando solo si hace falta. */
+async function pendientes(env, tipo) {
+  const marca = await env.PEDIDOS.get(MARCA[tipo]);
+  if (marca && marca.startsWith('0:') && Date.now() - Number(marca.slice(2)) < RELISTAR_MS) return [];
+  const lista = await env.PEDIDOS.list({ prefix: tipo + ':' });
+  const items = [];
+  for (const key of lista.keys) {
+    const valor = await env.PEDIDOS.get(key.name);
+    if (valor) items.push(JSON.parse(valor));
+  }
+  // Solo se escribe cuando queda vacio (una escritura, no una por revision:
+  // las escrituras tambien tienen tope de 1.000 al dia).
+  if (items.length === 0) await env.PEDIDOS.put(MARCA[tipo], '0:' + Date.now());
+  return items;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -79,17 +111,13 @@ export default {
       }
       await env.PEDIDOS.put(claveLimite, String(usados + 1), { expirationTtl: 600 });
       await env.PEDIDOS.put('pedido:' + codigo, JSON.stringify({ codigo, texto, creado: Date.now() }));
+      await env.PEDIDOS.put(MARCA.pedido, '1');
       return new Response('ok', { status: 201, headers: cors });
     }
 
     if (request.method === 'GET' && url.pathname === '/pedidos') {
       if (!tieneClave()) return new Response('No autorizado', { status: 401, headers: cors });
-      const lista = await env.PEDIDOS.list({ prefix: 'pedido:' });
-      const pedidos = [];
-      for (const key of lista.keys) {
-        const valor = await env.PEDIDOS.get(key.name);
-        if (valor) pedidos.push(JSON.parse(valor));
-      }
+      const pedidos = await pendientes(env, 'pedido');
       return new Response(JSON.stringify(pedidos), {
         headers: { ...cors, 'Content-Type': 'application/json' },
       });
@@ -181,17 +209,13 @@ export default {
       }
 
       await env.PEDIDOS.put('venta:' + codigo, JSON.stringify({ codigo, venta, creado: Date.now() }));
+      await env.PEDIDOS.put(MARCA.venta, '1');
       return new Response('ok', { status: 201, headers: cors });
     }
 
     if (request.method === 'GET' && url.pathname === '/pos/ventas') {
       if (!tieneClave()) return new Response('No autorizado', { status: 401, headers: cors });
-      const lista = await env.PEDIDOS.list({ prefix: 'venta:' });
-      const ventas = [];
-      for (const key of lista.keys) {
-        const valor = await env.PEDIDOS.get(key.name);
-        if (valor) ventas.push(JSON.parse(valor));
-      }
+      const ventas = await pendientes(env, 'venta');
       return new Response(JSON.stringify(ventas), {
         headers: { ...cors, 'Content-Type': 'application/json' },
       });

@@ -1,0 +1,14 @@
+// Relevo de pedidos (ver README). Antes se publicaba pegando worker.js en el
+// panel de Cloudflare; con esto: `npx wrangler deploy` desde esta carpeta.
+// Los secretos CLAVE_SECRETA y CLAVE_POS viven en Cloudflare y se conservan
+// al publicar (nunca van en este archivo).
+{
+  "$schema": "../cloud-api/node_modules/wrangler/config-schema.json",
+  "name": "cafe-shopping-pedidos",
+  "main": "worker.js",
+  "compatibility_date": "2026-08-07",
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "kv_namespaces": [{ "binding": "PEDIDOS", "id": "b9f2040b054a4f1b886cc04ca050b219" }]
+}
