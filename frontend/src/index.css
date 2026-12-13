@@ -137,6 +137,21 @@ html.con-barra-titulo body {
   min-height: calc(100dvh - var(--alto-barra));
 }
 
+/*
+ * En el celular, al bajar una lista con el dedo la pantalla "se ladeaba":
+ * overflow-y: auto deja el eje X tambien en auto, asi que la zona podia
+ * correrse de lado aunque no hubiera nada a los lados. Las zonas que se
+ * desplazan hacia abajo (pantalla principal, ventanas, carrito) ahora solo se
+ * mueven en vertical. Lo que SI se desliza de lado (filas de filtros, tablas)
+ * tiene su propio overflow-x-auto y no cambia.
+ */
+html,
+body,
+.overflow-y-auto {
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+}
+
 body {
   @apply bg-fondo text-ink antialiased select-none;
   font-feature-settings: 'tnum' on, 'lnum' on;
