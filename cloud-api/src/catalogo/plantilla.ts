@@ -982,13 +982,17 @@ function pintarAccesos() {
 
 function pintarCabecera(total) {
   const enInicio = !filtros.categoria && !filtros.texto;
-  document.getElementById('inicio').hidden = !enInicio || CATEGORIAS.length < 2;
+  // Con un filtro de material o precio puesto, lo que se busca son los
+  // resultados: el mosaico de categorias quedaba encima y habia que bajar
+  // toda la pagina para verlos.
+  const conFiltros = contarFiltrosActivos() > 0;
+  document.getElementById('inicio').hidden = !enInicio || conFiltros || CATEGORIAS.length < 2;
   document.getElementById('migas').innerHTML = enInicio ? ''
     : '<a href="#/">Inicio</a><span aria-hidden="true">/</span><span>'
       + escH(filtros.categoria ? pluralizar(filtros.categoria) : 'Busqueda') + '</span>';
   document.getElementById('tituloVista').textContent = filtros.categoria
     ? pluralizar(filtros.categoria)
-    : filtros.texto ? 'Resultados para "' + filtros.texto + '"' : 'Todas las piezas';
+    : filtros.texto ? 'Resultados para "' + filtros.texto + '"' : conFiltros ? 'Piezas filtradas' : 'Todas las piezas';
   document.getElementById('contador').textContent = total + (total === 1 ? ' pieza' : ' piezas');
   pintarActivos();
 }
@@ -1149,6 +1153,10 @@ function aplicarFiltros() {
   document.getElementById('puntoFiltros').hidden = n === 0;
   mostrando = POR_PAGINA;
   pintar(true);
+  // Si ya se habia bajado por la pagina, los resultados quedarian arriba,
+  // fuera de la vista: se sube hasta su titulo.
+  const cab = document.getElementById('cabeceraVista');
+  if (n > 0 && cab.getBoundingClientRect().top < 0) cab.scrollIntoView({ block: 'start' });
 }
 
 // El boton "Filtros": un toque normal abre/cierra el panel; mantenerlo
