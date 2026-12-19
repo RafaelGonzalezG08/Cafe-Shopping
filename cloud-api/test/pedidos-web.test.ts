@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:test';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { crearAdmin, crearUsuario, formProducto, pedir } from './ayuda';
-import { revisarRelevo } from '../src/pedidos-web/relevo';
+import { esRelevoPropio, revisarRelevo } from '../src/pedidos-web/relevo';
 
 let admin: string;
 let cajero: string;
@@ -116,6 +116,26 @@ describe('relevo (cron cada 3 minutos)', () => {
     expect(await revisarRelevo(env)).toEqual({ pedidos: 0, ventas: 0 });
     expect(borrados).toEqual(['/pos/ventas/VNT-0001']);
     expect((await env.DB.prepare(`SELECT COUNT(*) AS n FROM sales WHERE web_codigo = 'VNT-0001'`).first<any>()).n).toBe(1);
+  });
+
+  it('el relevo propio se llama por el Service Binding, no por fetch (Cloudflare da 404 entre Workers de la misma cuenta)', async () => {
+    await env.DB.prepare(
+      `UPDATE business_profile SET relevo_pedidos_url = 'https://cafe-shopping-pedidos.alguien.workers.dev', relevo_pedidos_clave = 'clave-relevo'`,
+    ).run();
+    const porFetch = vi.spyOn(globalThis, 'fetch');
+    const rutas: string[] = [];
+    const RELEVO = {
+      fetch: async (entrada: RequestInfo | URL, init?: RequestInit) => {
+        expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer clave-relevo');
+        rutas.push(`${init?.method ?? 'GET'} ${new URL(String(entrada)).pathname}`);
+        if (init?.method === 'DELETE') return new Response(null, { status: 204 });
+        return Response.json(new URL(String(entrada)).pathname === '/pedidos' ? [{ codigo: 'PED-DDDD44', texto: mensaje('PED-DDDD44', anillo.sku) }] : []);
+      },
+    } as unknown as Fetcher;
+    expect(await revisarRelevo({ ...env, RELEVO })).toEqual({ pedidos: 1, ventas: 0 });
+    expect(rutas).toEqual(['GET /pedidos', 'DELETE /pedidos/PED-DDDD44', 'GET /pos/ventas']);
+    expect(porFetch).not.toHaveBeenCalled();
+    expect(esRelevoPropio('https://otro-relevo.alguien.workers.dev')).toBe(false);
   });
 
   it('si el relevo no responde, no rompe nada', async () => {

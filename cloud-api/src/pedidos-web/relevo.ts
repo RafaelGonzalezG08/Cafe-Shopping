@@ -56,8 +56,12 @@ export async function revisarRelevo(env: Env): Promise<{ pedidos: number; ventas
   const url = perfil?.relevo_pedidos_url?.trim().replace(/\/$/, '');
   const clave = perfil?.relevo_pedidos_clave?.trim();
   if (!url || !clave) return { pedidos: 0, ventas: 0 };
+  // El relevo propio (Worker "cafe-shopping-pedidos" de esta misma cuenta) se
+  // llama por el Service Binding: por fetch() a su workers.dev Cloudflare
+  // responde 404 sin entregar la peticion. Otro relevo cualquiera, por fetch.
+  const llamar = env.RELEVO && esRelevoPropio(url) ? env.RELEVO.fetch.bind(env.RELEVO) : fetch;
   const pedir: Pedir = (ruta, metodo = 'GET') =>
-    fetch(`${url}${ruta}`, { method: metodo, headers: { Authorization: `Bearer ${clave}` }, signal: AbortSignal.timeout(ESPERA_MS) });
+    llamar(`${url}${ruta}`, { method: metodo, headers: { Authorization: `Bearer ${clave}` }, signal: AbortSignal.timeout(ESPERA_MS) });
 
   let pedidos = 0;
   let ventas = 0;
@@ -72,6 +76,18 @@ export async function revisarRelevo(env: Env): Promise<{ pedidos: number; ventas
     console.warn(`No se pudo revisar el relevo de ventas: ${e}`);
   }
   return { pedidos, ventas };
+}
+
+/** Nombre del Worker del relevo enlazado en wrangler.jsonc (services -> RELEVO). */
+const WORKER_RELEVO = 'cafe-shopping-pedidos';
+
+export function esRelevoPropio(url: string): boolean {
+  try {
+    const host = new URL(url).hostname;
+    return host.startsWith(`${WORKER_RELEVO}.`) && host.endsWith('.workers.dev');
+  } catch {
+    return false;
+  }
 }
 
 async function quitar(pedir: Pedir, ruta: string) {

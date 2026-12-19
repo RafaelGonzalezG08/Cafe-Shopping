@@ -7,6 +7,13 @@ export interface Env {
   JWT_SECRET: string;
   /** Codigo para crear el primer administrador de una base vacia. */
   CODIGO_CONFIGURACION?: string;
+  /**
+   * Enlace directo (Service Binding) al Worker del relevo de pedidos. Hace
+   * falta porque Cloudflare no deja que un Worker llame por fetch() a la
+   * direccion workers.dev de otro Worker de la MISMA cuenta: responde 404 sin
+   * que la peticion llegue (asi se quedo trabado un pedido el 19-dic).
+   */
+  RELEVO?: Fetcher;
 }
 
 /** Usuario autenticado de la peticion (lo pone requiereSesion). */
