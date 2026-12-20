@@ -11,6 +11,7 @@
 const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const nativo = require('./nativo');
+const { enviarPorAgente } = require('./agente-whatsapp');
 const { spawn, execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -247,6 +248,17 @@ ipcMain.handle('whatsapp:abrir', async (_evento, { app: enlaceApp, web } = {}) =
     return true;
   }
   return false;
+});
+
+// Envio automatico con la nube: la pagina manda el PNG y el texto, y aqui se
+// le deja al agente de AutoHotkey como hacia el backend de la PC.
+ipcMain.handle('whatsapp:agente', async (_evento, envio) => {
+  try {
+    const uploads = path.join(nativo.dataDir(), 'uploads');
+    return await enviarPorAgente(uploads, envio);
+  } catch (error) {
+    return { ok: false, error: `No se pudo preparar el envio: ${error?.message ?? error}` };
+  }
 });
 
 /**

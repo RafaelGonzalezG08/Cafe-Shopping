@@ -19,4 +19,11 @@ contextBridge.exposeInMainWorld('cafeShoppingEscritorio', {
    * @param {{ app: string, web: string }} enlaces
    */
   abrirWhatsapp: (enlaces) => ipcRenderer.invoke('whatsapp:abrir', enlaces),
+  /**
+   * Envio automatico: deja la factura al agente de AutoHotkey de esta PC (lo
+   * que hacia el backend local) y espera su confirmacion.
+   * @param {{ telefono: string, mensaje: string, numero: string, png: Uint8Array }} envio
+   * @returns {Promise<{ ok: boolean, error?: string }>}
+   */
+  enviarPorAgente: (envio) => ipcRenderer.invoke('whatsapp:agente', envio),
 });

@@ -78,20 +78,53 @@ export async function enviarWhatsappDesdeCelular(
   const telefono = resultado.telefono.replace(/[^0-9]/g, '');
   const linkSoloTexto = `https://wa.me/${telefono}?text=${encodeURIComponent(resultado.mensaje)}`;
 
-  // App de escritorio (Electron): abre WhatsApp Desktop directo en el chat
-  // (whatsapp://), con la imagen ya copiada para pegarla con Ctrl+V.
   const escritorio = puenteEscritorio();
   if (escritorio) {
-    const copiada = await copiarImagenAlPortapapeles(resultado.imagenUrl);
-    const enlaceApp = `whatsapp://send?phone=${telefono}&text=${encodeURIComponent(resultado.mensaje)}`;
-    const abierto = await escritorio.abrirWhatsapp({ app: enlaceApp, web: linkSoloTexto }).catch(() => false);
-    if (!abierto) {
-      toast.error('No se pudo abrir WhatsApp en esta PC.');
+    const abrirAMano = async () => {
+      const copiada = await copiarImagenAlPortapapeles(resultado.imagenUrl);
+      const enlaceApp = `whatsapp://send?phone=${telefono}&text=${encodeURIComponent(resultado.mensaje)}`;
+      const abierto = await escritorio.abrirWhatsapp({ app: enlaceApp, web: linkSoloTexto }).catch(() => false);
+      if (!abierto) toast.error('No se pudo abrir WhatsApp en esta PC.');
+      else if (copiada) {
+        toast.success('La imagen de la factura quedo copiada: pegala en el chat de WhatsApp con Ctrl+V.', { duration: 8000 });
+      }
+    };
+
+    // Lo normal: el agente de AutoHotkey de esta PC la manda solo, como cuando
+    // el backend era la PC. No se espera aqui (tarda hasta unos minutos):
+    // el boton queda libre y el resultado llega como aviso.
+    if (escritorio.enviarPorAgente) {
+      const agente = escritorio.enviarPorAgente;
+      void (async () => {
+        const aviso = toast.loading('Enviando la factura por WhatsApp...');
+        let r: { ok: boolean; error?: string };
+        try {
+          const url = urlConToken(resultado.imagenUrl.startsWith('http') ? resultado.imagenUrl : apiUrl(resultado.imagenUrl));
+          const respuesta = await fetch(url);
+          if (!respuesta.ok) throw new Error(`la imagen respondio ${respuesta.status}`);
+          const png = new Uint8Array(await respuesta.arrayBuffer());
+          const numero = decodeURIComponent(resultado.imagenUrl.split('?')[0].split('/').pop() ?? '').replace(/\.png$/i, '');
+          r = await agente({ telefono: resultado.telefono, mensaje: resultado.mensaje, numero, png });
+        } catch (error) {
+          r = { ok: false, error: `No se pudo bajar la factura: ${(error as Error)?.message ?? error}` };
+        }
+        if (r.ok) {
+          toast.success('Factura enviada por WhatsApp.', { id: aviso });
+          return;
+        }
+        // Si el agente falla, que la factura salga igual: se abre el chat a mano.
+        toast.error(`${r.error ?? 'El agente de WhatsApp no la pudo enviar.'} Se abre WhatsApp para enviarla a mano.`, {
+          id: aviso,
+          duration: 10000,
+        });
+        await abrirAMano();
+      })();
       return;
     }
-    if (copiada) {
-      toast.success('La imagen de la factura quedo copiada: pegala en el chat de WhatsApp con Ctrl+V.', { duration: 8000 });
-    }
+
+    // Version sin agente conectado: WhatsApp Desktop directo en el chat
+    // (whatsapp://), con la imagen copiada para pegarla con Ctrl+V.
+    await abrirAMano();
     return;
   }
 
@@ -129,10 +162,13 @@ export async function enviarWhatsappDesdeCelular(
 }
 
 /** Puente de la app de escritorio (desktop/preload.js); undefined en el navegador o en versiones viejas. */
-function puenteEscritorio(): { abrirWhatsapp: (e: { app: string; web: string }) => Promise<boolean> } | undefined {
-  const puente = (window as { cafeShoppingEscritorio?: { abrirWhatsapp?: (e: { app: string; web: string }) => Promise<boolean> } })
-    .cafeShoppingEscritorio;
-  return puente?.abrirWhatsapp ? (puente as { abrirWhatsapp: (e: { app: string; web: string }) => Promise<boolean> }) : undefined;
+interface PuenteEscritorio {
+  abrirWhatsapp: (e: { app: string; web: string }) => Promise<boolean>;
+  enviarPorAgente?: (e: { telefono: string; mensaje: string; numero: string; png: Uint8Array }) => Promise<{ ok: boolean; error?: string }>;
+}
+function puenteEscritorio(): PuenteEscritorio | undefined {
+  const puente = (window as { cafeShoppingEscritorio?: Partial<PuenteEscritorio> }).cafeShoppingEscritorio;
+  return puente?.abrirWhatsapp ? (puente as PuenteEscritorio) : undefined;
 }
 
 async function copiarImagenAlPortapapeles(imagenUrl: string): Promise<boolean> {

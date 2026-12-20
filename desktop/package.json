@@ -20,6 +20,7 @@
       "main.js",
       "nativo.js",
       "preload.js",
+      "agente-whatsapp.js",
       "splash.html",
       "build/**/*",
       "package.json"
