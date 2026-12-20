@@ -214,3 +214,27 @@ describe('reactivar con JSON', () => {
     expect(r.body.activo).toBe(true);
   });
 });
+
+describe('mejorar foto (quitar el fondo)', () => {
+  const conImagen = (archivo: File) => {
+    const f = new FormData();
+    f.append('imagen', archivo);
+    return f;
+  };
+
+  it('solo un admin, y con una imagen', async () => {
+    expect((await pedir('/products/foto-sin-fondo', { metodo: 'POST', token: cajero, form: conImagen(png(50)) })).status).toBe(403);
+    const sinFoto = await pedir('/products/foto-sin-fondo', { metodo: 'POST', token: admin, form: new FormData() });
+    expect(sinFoto).toMatchObject({ status: 400, body: { message: 'No se recibio la foto.' } });
+    const texto = new File(['hola'], 'nota.txt', { type: 'text/plain' });
+    const noImagen = await pedir('/products/foto-sin-fondo', { metodo: 'POST', token: admin, form: conImagen(texto) });
+    expect(noImagen).toMatchObject({ status: 400, body: { message: 'El archivo no es una imagen.' } });
+  });
+
+  it('si el servicio de imagenes falla, responde un error claro (no un 500)', async () => {
+    // Bytes que no son imagen de verdad: el servicio (simulado en los tests) no los puede procesar.
+    const r = await pedir('/products/foto-sin-fondo', { metodo: 'POST', token: admin, form: conImagen(png(50)) });
+    expect(r.status).toBe(400);
+    expect(r.body.message).toMatch(/No se pudo quitar el fondo|no esta disponible/);
+  });
+});

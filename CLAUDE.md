@@ -60,6 +60,11 @@ Electron (desktop/main.js)
   Pages es solo el index.html: las fotos salen de `GET /catalogo/fotos/*`
   (publica, solo products/ y branding/). Sin portar a proposito: data-import
   (ya no hay PCs que sincronizar) y backups (D1 Time Travel).
+  "Mejorar foto" de productos: la nube quita el fondo con el binding IMAGES
+  (Cloudflare Images, `segment: foreground`; 5.000 gratis al mes y luego falla
+  con 9422 sin cobrar) y el dispositivo arma el fondo de estudio y la luz
+  (frontend/src/lib/mejorarFoto.ts). En `wrangler dev` local el binding es un
+  simulador que NO quita el fondo.
   Publicada en https://cafe-shopping-api.joserafaelg0812.workers.dev (secretos en
   cloud-api/.secretos-produccion.json, ignorado por git). Copiar los datos de
   la PC (re-ejecutable, BORRA lo de la nube primero; siempre sobre una COPIA

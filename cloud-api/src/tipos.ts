@@ -14,6 +14,8 @@ export interface Env {
    * que la peticion llegue (asi se quedo trabado un pedido el 19-dic).
    */
   RELEVO?: Fetcher;
+  /** Servicio de imagenes de Cloudflare: quitar el fondo en "Mejorar foto". */
+  IMAGES?: ImagesBinding;
 }
 
 /** Usuario autenticado de la peticion (lo pone requiereSesion). */

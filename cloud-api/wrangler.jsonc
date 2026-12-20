@@ -31,6 +31,9 @@
   // workers.dev Cloudflare responde 404: no deja que un Worker llame asi a
   // otro de la misma cuenta (el 19-dic un pedido se quedo trabado por eso).
   "services": [{ "binding": "RELEVO", "service": "cafe-shopping-pedidos" }],
+  // Servicio de imagenes: quita el fondo en "Mejorar foto" (segment). Gratis
+  // hasta 5.000 por mes; pasado eso falla (error 9422) sin cobrar.
+  "images": { "binding": "IMAGES" },
   "r2_buckets": [
     // Lo que era la carpeta uploads/: fotos de productos, logo y facturas.
     { "binding": "ARCHIVOS", "bucket_name": "cafe-shopping-archivos" }

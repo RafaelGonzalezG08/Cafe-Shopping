@@ -1,12 +1,14 @@
 import { useRef, useState, type FormEvent } from 'react';
 import toast from 'react-hot-toast';
-import { Plus, ImagePlus, Eye, Copy, X, Trash2, RotateCcw, Loader2 } from 'lucide-react';
+import { Plus, ImagePlus, Eye, Copy, X, Trash2, RotateCcw, Loader2, Sparkles } from 'lucide-react';
 import { usePersistedState } from '../../../lib/usePersistedState';
 import { Button, Card } from '../../../components/ui';
 import type { ProductFormValues } from '../../../api/products.api';
 import type { Material } from '../../../types';
 import { MATERIAL_LABEL } from '../../../types';
 import { MATERIAL_COLOR } from '../materialColor';
+import { MejorarFotoModal } from './MejorarFotoModal';
+import { esNube } from '../../../lib/servidor';
 
 export function ProductModal({
   title,
@@ -66,6 +68,7 @@ export function ProductModal({
   const inputFoto = useRef<HTMLInputElement>(null);
   const [menuFoto, setMenuFoto] = useState(false);
   const [viendoFoto, setViendoFoto] = useState(false);
+  const [mejorando, setMejorando] = useState(false);
 
   const form: ProductFormValues = { ...texto, file };
   const setForm = (updater: (f: ProductFormValues) => ProductFormValues) => {
@@ -214,7 +217,28 @@ export function ProductModal({
                 </div>
               )}
             </div>
+            {/* Quitar el fondo usa el servicio de imagenes de la nube: con el backend de la PC no esta. */}
+            {photoToShow && esNube() && (
+              <button
+                type="button"
+                onClick={() => setMejorando(true)}
+                className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-copper-600 hover:text-copper-700"
+              >
+                <Sparkles size={14} /> Mejorar foto (fondo de estudio y luz)
+              </button>
+            )}
           </div>
+          {mejorando && photoToShow && (
+            <MejorarFotoModal
+              original={photoToShow}
+              onClose={() => setMejorando(false)}
+              onUsar={(foto) => {
+                handleFile(foto);
+                setMejorando(false);
+                toast.success('Foto mejorada lista. Se guarda al darle Guardar.');
+              }}
+            />
+          )}
           {!initial && (
             <p className="text-xs text-muted">
               El codigo (SKU) se genera automaticamente a partir del nombre, por ejemplo{' '}

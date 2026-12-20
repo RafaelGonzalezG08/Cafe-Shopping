@@ -95,6 +95,39 @@ rutasProductos.delete('/:id', soloAdmin, async (c) =>
   c.json(await productos.darDeBaja(c.env.DB, c.req.param('id'), c.get('usuario').userId)),
 );
 
+/**
+ * "Mejorar foto": quita el fondo con el servicio de imagenes de Cloudflare
+ * (modelo BiRefNet; 5.000 gratis al mes en el plan gratis y, si se pasa,
+ * deja de funcionar hasta el mes siguiente sin cobrar). Devuelve un PNG
+ * transparente; el fondo de estudio, la sombra y la luz los pone el
+ * dispositivo (frontend/src/lib/mejorarFoto.ts), sin gastar mas.
+ * No guarda nada: la foto se sube despues por la ruta normal, si el usuario
+ * elige la mejorada.
+ */
+rutasProductos.post('/foto-sin-fondo', soloAdmin, async (c) => {
+  if (!c.env.IMAGES) throw errorDatos('Mejorar fotos no esta disponible en este servidor.');
+  const form = await c.req.parseBody();
+  const imagen = form.imagen;
+  if (!(imagen instanceof File)) throw errorDatos('No se recibio la foto.');
+  if (!imagen.type.startsWith('image/')) throw errorDatos('El archivo no es una imagen.');
+  if (imagen.size > MAX_IMAGEN_BYTES) throw errorDatos('La foto es demasiado grande.');
+  try {
+    // `segment` todavia no esta en los tipos de workers-types.
+    const resultado = await c.env.IMAGES.input(imagen.stream())
+      .transform({ segment: 'foreground' } as ImageTransform)
+      .output({ format: 'image/png' });
+    const r = resultado.response();
+    return new Response(r.body, { headers: { 'content-type': 'image/png', 'cache-control': 'no-store' } });
+  } catch (e) {
+    const texto = String((e as Error)?.message ?? e);
+    console.warn(`No se pudo quitar el fondo: ${texto}`);
+    if (/9422/.test(texto)) {
+      throw errorDatos('Se acabaron las mejoras de fotos gratis de este mes. Vuelven el dia 1.');
+    }
+    throw errorDatos('No se pudo quitar el fondo de esta foto. Prueba con otra.');
+  }
+});
+
 rutasProductos.post('/:id/photo', soloAdmin, async (c) => {
   const id = c.req.param('id');
   await productos.obtener(c.env.DB, id);
