@@ -56,7 +56,9 @@ export function tieneSoporteCompartirArchivos(): boolean {
  * evitar.
  */
 export function abrirPestanaRespaldoSiHaceFalta(): Window | null {
-  if (tieneSoporteCompartirArchivos()) return null;
+  // En la app de escritorio no hay pestañas: un window.open aqui era una
+  // ventana de Electron en blanco. Ahi WhatsApp lo abre la propia app.
+  if (puenteEscritorio() || tieneSoporteCompartirArchivos()) return null;
   return window.open('about:blank', '_blank');
 }
 
@@ -75,6 +77,23 @@ export async function enviarWhatsappDesdeCelular(
 ): Promise<void> {
   const telefono = resultado.telefono.replace(/[^0-9]/g, '');
   const linkSoloTexto = `https://wa.me/${telefono}?text=${encodeURIComponent(resultado.mensaje)}`;
+
+  // App de escritorio (Electron): abre WhatsApp Desktop directo en el chat
+  // (whatsapp://), con la imagen ya copiada para pegarla con Ctrl+V.
+  const escritorio = puenteEscritorio();
+  if (escritorio) {
+    const copiada = await copiarImagenAlPortapapeles(resultado.imagenUrl);
+    const enlaceApp = `whatsapp://send?phone=${telefono}&text=${encodeURIComponent(resultado.mensaje)}`;
+    const abierto = await escritorio.abrirWhatsapp({ app: enlaceApp, web: linkSoloTexto }).catch(() => false);
+    if (!abierto) {
+      toast.error('No se pudo abrir WhatsApp en esta PC.');
+      return;
+    }
+    if (copiada) {
+      toast.success('La imagen de la factura quedo copiada: pegala en el chat de WhatsApp con Ctrl+V.', { duration: 8000 });
+    }
+    return;
+  }
 
   if (!pestanaRespaldo) {
     // abrirPestanaRespaldoSiHaceFalta() ya confirmo que hay soporte antes de
@@ -107,6 +126,13 @@ export async function enviarWhatsappDesdeCelular(
       duration: 8000,
     });
   }
+}
+
+/** Puente de la app de escritorio (desktop/preload.js); undefined en el navegador o en versiones viejas. */
+function puenteEscritorio(): { abrirWhatsapp: (e: { app: string; web: string }) => Promise<boolean> } | undefined {
+  const puente = (window as { cafeShoppingEscritorio?: { abrirWhatsapp?: (e: { app: string; web: string }) => Promise<boolean> } })
+    .cafeShoppingEscritorio;
+  return puente?.abrirWhatsapp ? (puente as { abrirWhatsapp: (e: { app: string; web: string }) => Promise<boolean> }) : undefined;
 }
 
 async function copiarImagenAlPortapapeles(imagenUrl: string): Promise<boolean> {

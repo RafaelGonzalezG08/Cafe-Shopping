@@ -12,4 +12,11 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('cafeShoppingEscritorio', {
   /** @param {{ fondo: string, simbolos: string }} colores en #RRGGBB */
   colorearBarraTitulo: (colores) => ipcRenderer.send('barra-titulo:colores', colores),
+  /**
+   * Abre WhatsApp Desktop con el chat y el texto listos (whatsapp://); si no
+   * esta instalado, el enlace web en el navegador. Sin esto window.open
+   * dejaba una ventana de Electron en blanco.
+   * @param {{ app: string, web: string }} enlaces
+   */
+  abrirWhatsapp: (enlaces) => ipcRenderer.invoke('whatsapp:abrir', enlaces),
 });

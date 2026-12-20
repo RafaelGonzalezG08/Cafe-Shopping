@@ -227,6 +227,28 @@ ipcMain.on('barra-titulo:colores', (evento, colores) => {
   ventana.setTitleBarOverlay({ color: fondo, symbolColor: simbolos, height: ALTO_BOTONES_VENTANA });
 });
 
+// "Enviar por WhatsApp" con la nube: la pagina abria wa.me con window.open y
+// en Electron eso es una VENTANA nueva que se quedaba en blanco (wa.me salta
+// a whatsapp:// y Chromium no lo abre). Ahora la pagina pide aqui abrir el
+// enlace y Windows lo entrega a WhatsApp Desktop. Solo se aceptan enlaces de
+// WhatsApp: lo que llegue de la pagina no se abre a ciegas.
+const ENLACE_WHATSAPP = /^(whatsapp:\/\/send\?|https:\/\/wa\.me\/)/i;
+ipcMain.handle('whatsapp:abrir', async (_evento, { app: enlaceApp, web } = {}) => {
+  if (enlaceApp && ENLACE_WHATSAPP.test(String(enlaceApp))) {
+    try {
+      await shell.openExternal(String(enlaceApp));
+      return true;
+    } catch {
+      // Sin WhatsApp Desktop instalado: se cae al enlace web.
+    }
+  }
+  if (web && ENLACE_WHATSAPP.test(String(web))) {
+    await shell.openExternal(String(web));
+    return true;
+  }
+  return false;
+});
+
 /**
  * @param {string} url Direccion que sirve la interfaz. La devuelve
  *   nativo.startFrontend(), que es quien sabe en que puerto quedo
@@ -256,6 +278,13 @@ async function createMainWindow(url) {
     // preload.js: puente para que BarraTitulo.tsx le pase a Windows los colores
     // del tema (sin esto, en oscuro los botones se quedaban blancos).
     webPreferences: { contextIsolation: true, preload: path.join(__dirname, 'preload.js') },
+  });
+
+  // Red de seguridad: ningun enlace de la pagina abre una ventana de Electron
+  // en blanco. Los http(s) van al navegador de Windows; el resto se ignora.
+  mainWindow.webContents.setWindowOpenHandler(({ url: destino }) => {
+    if (/^https?:\/\//i.test(destino)) shell.openExternal(destino).catch(() => {});
+    return { action: 'deny' };
   });
 
   mainWindow.once('ready-to-show', () => {
