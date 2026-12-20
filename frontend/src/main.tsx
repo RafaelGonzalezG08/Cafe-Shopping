@@ -4,6 +4,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
 import App from './App';
 import './index.css';
+import { registrarCacheFotos } from './lib/fotos';
+
+registrarCacheFotos();
 
 const queryClient = new QueryClient({
   defaultOptions: {

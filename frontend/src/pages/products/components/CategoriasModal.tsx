@@ -5,7 +5,7 @@ import { Tag, X, Trash2, Plus, ImagePlus, ImageOff, Gem, Loader2 } from 'lucide-
 import { Button, Card } from '../../../components/ui';
 import { categoriesApi } from '../../../api/products.api';
 import type { Category } from '../../../types';
-import { apiUrl, urlConToken } from '../../../lib/api';
+import { urlFoto } from '../../../lib/fotos';
 import { esNube } from '../../../lib/servidor';
 
 /**
@@ -106,7 +106,7 @@ export function CategoriasModal({
                     <span className="flex h-9 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-porcelain-200 text-muted">
                       {c.portadaUrl ? (
                         <img
-                          src={urlConToken(c.portadaUrl.startsWith('http') ? c.portadaUrl : apiUrl(c.portadaUrl))}
+                          src={urlFoto(c.portadaUrl)}
                           alt=""
                           className="h-full w-full object-cover"
                         />

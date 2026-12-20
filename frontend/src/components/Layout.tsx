@@ -23,7 +23,8 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { useAuthStore } from '../store/auth.store';
-import { api, apiUrl, urlConToken } from '../lib/api';
+import { api } from '../lib/api';
+import { urlFoto, usePrecargaFotos } from '../lib/fotos';
 import { useTheme } from '../lib/useTheme';
 import { useConexionPc } from '../lib/useConexionPc';
 import { useCierrePorInactividad } from '../lib/useCierrePorInactividad';
@@ -78,6 +79,8 @@ export function Layout() {
   /** En celular el menu lateral empieza escondido; en PC (md+) siempre se ve, sin importar esto. */
   const [menuAbierto, setMenuAbierto] = useState(false);
   const conectado = useConexionPc();
+  // Fotos de productos nuevas al dispositivo, en segundo plano.
+  usePrecargaFotos();
   useCierrePorInactividad();
 
   const { data: profile } = useQuery<BusinessProfile>({
@@ -93,7 +96,7 @@ export function Layout() {
     return item ? [{ ...item, corto: a.corto }] : [];
   }).slice(0, 3);
   const logoSrc = profile?.logoUrl
-    ? urlConToken(profile.logoUrl.startsWith('http') ? profile.logoUrl : apiUrl(profile.logoUrl))
+    ? urlFoto(profile.logoUrl)
     : null;
 
   return (

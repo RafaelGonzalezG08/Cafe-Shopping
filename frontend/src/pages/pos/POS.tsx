@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Minus, Plus, Search, Trash2, MessageCircle, Loader2, Receipt, X, Gem, Check, Package, ShoppingCart, ChevronUp } from 'lucide-react';
-import { apiUrl, urlConToken } from '../../lib/api';
+import { urlFoto } from '../../lib/fotos';
 import { productsApi } from '../../api/products.api';
 import { settingsApi } from '../../api/settings.api';
 import { salesApi } from '../../api/sales.api';
@@ -258,9 +258,9 @@ export default function POS() {
               <div className="flex h-24 w-full items-center justify-center bg-porcelain-200">
                 {product.imageUrl ? (
                   <img
-                    src={urlConToken(
-                      product.imageUrl.startsWith('http') ? product.imageUrl : apiUrl(product.imageUrl),
-                    )}
+                    src={urlFoto(product.imageUrl)}
+                    loading="lazy"
+                    decoding="async"
                     alt={product.nombre}
                     className="h-full w-full object-cover"
                   />

@@ -17,7 +17,7 @@ import {
   MoreVertical,
   type LucideIcon,
 } from 'lucide-react';
-import { apiUrl, urlConToken } from '../../lib/api';
+import { urlFoto } from '../../lib/fotos';
 import {
   productsApi,
   categoriesApi,
@@ -300,8 +300,7 @@ export default function Products() {
 
   function imageSrc(product: Product) {
     if (!product.imageUrl) return null;
-    const base = product.imageUrl.startsWith('http') ? product.imageUrl : apiUrl(product.imageUrl);
-    return urlConToken(base);
+    return urlFoto(product.imageUrl);
   }
 
   async function exportarCsv() {
@@ -486,7 +485,7 @@ export default function Products() {
                   title={modoSeleccion ? 'Marcar / desmarcar' : 'Editar producto'}
                 >
                   {imageSrc(product) ? (
-                    <img src={imageSrc(product)!} alt={product.nombre} className="h-full w-full object-cover" />
+                    <img src={imageSrc(product)!} alt={product.nombre} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                   ) : (
                     <Gem size={28} className="text-muted" />
                   )}

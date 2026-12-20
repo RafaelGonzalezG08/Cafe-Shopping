@@ -2,11 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Gem, ImageOff, ImagePlus, Loader2 } from 'lucide-react';
 import { categoriesApi, productsApi } from '../../../api/products.api';
-import { apiUrl, urlConToken } from '../../../lib/api';
+import { urlFoto } from '../../../lib/fotos';
 import { esNube } from '../../../lib/servidor';
 import type { Category, Product } from '../../../types';
 
-const urlFoto = (url: string) => urlConToken(url.startsWith('http') ? url : apiUrl(url));
 
 /**
  * Portadas de "Compra por categoria" del catalogo web, vistas como las ve el

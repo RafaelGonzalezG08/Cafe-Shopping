@@ -20,8 +20,9 @@ import {
   KeyRound,
   ToggleLeft,
   ToggleRight,
+  HardDrive,
 } from 'lucide-react';
-import { apiUrl, urlConToken } from '../../lib/api';
+import { urlFoto } from '../../lib/fotos';
 import {
   settingsApi,
   type AppUser,
@@ -37,6 +38,7 @@ import { CatalogoWeb } from './components/CatalogoWeb';
 import { PortadasCategorias } from './components/PortadasCategorias';
 import { AgregarDatos } from './components/AgregarDatos';
 import { CambiarClave } from './components/CambiarClave';
+import { FotosDispositivo } from './components/FotosDispositivo';
 import { NewUserForm } from './components/NewUserForm';
 import { UsuariosConectados } from './components/UsuariosConectados';
 import { esNube, URL_NUBE } from '../../lib/servidor';
@@ -250,9 +252,7 @@ export default function Settings() {
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-porcelain-300 bg-porcelain-100">
                   {profile?.logoUrl ? (
                     <img
-                      src={urlConToken(
-                        profile.logoUrl.startsWith('http') ? profile.logoUrl : apiUrl(profile.logoUrl),
-                      )}
+                      src={urlFoto(profile.logoUrl)}
                       alt="Icono actual"
                       className="h-full w-full object-cover"
                     />
@@ -507,6 +507,12 @@ export default function Settings() {
           <AgregarDatos />
         </Seccion>
           </>
+        )}
+
+        {esNube() && (
+          <Seccion titulo="Fotos en este dispositivo" icono={HardDrive} resumen="Espacio que usan las fotos de productos">
+            <FotosDispositivo />
+          </Seccion>
         )}
 
         <Seccion titulo="Cambiar mi clave" icono={KeyRound} resumen="Contraseña de tu propio usuario">
